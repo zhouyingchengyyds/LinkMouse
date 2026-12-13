@@ -1,0 +1,50 @@
+name: build
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore src/LinkMouse.App/LinkMouse.App.csproj
+
+      - name: Build
+        run: dotnet build src/LinkMouse.App/LinkMouse.App.csproj -c Release --no-restore
+
+      - name: Publish single-file
+        run: >
+          dotnet publish src/LinkMouse.App/LinkMouse.App.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true
+          -p:EnableCompressionInSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:DebugType=none
+          -o dist
+
+      - name: Report artifact size
+        shell: pwsh
+        run: |
+          $exe = Get-Item dist/LinkMouse.exe
+          Write-Host ("LinkMouse.exe: {0:N0} bytes" -f $exe.Length)
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LinkMouse-win-x64
+          path: dist/LinkMouse.exe
+          retention-days: 30

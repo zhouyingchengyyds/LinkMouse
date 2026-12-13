@@ -1,0 +1,24 @@
+# 构建输出
+[Bb]in/
+[Oo]bj/
+dist/
+dist_staging/
+
+# 运行时产物
+selftest.log
+*.log
+ui.png
+ui-*.png.tmp
+
+# 内部交接文档（含本机名、设备标识，不入库）
+HANDOFF.md
+
+# IDE / 系统
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.cache
+Thumbs.db
+desktop.ini

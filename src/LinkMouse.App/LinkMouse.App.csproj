@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>LinkMouse.App</RootNamespace>
+    <AssemblyName>LinkMouse</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <Version>0.2.7</Version>
+    <FileVersion>0.2.7.0</FileVersion>
+    <Product>LinkMouse</Product>
+    <Description>局域网跨屏键鼠</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LinkMouse.Core\LinkMouse.Core.csproj" />
+    <ProjectReference Include="..\LinkMouse.Win32\LinkMouse.Win32.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,12 @@
+# 统一换行：源码与文档按平台默认，二进制不碰
+* text=auto
+
+*.cs      text
+*.csproj  text
+*.cmd     text eol=crlf
+*.md      text
+*.yml     text
+
+*.png     binary
+*.ico     binary
+*.exe     binary
