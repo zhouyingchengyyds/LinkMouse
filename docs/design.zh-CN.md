@@ -241,9 +241,9 @@ LinkMouse.App (WinForms, 托盘)
 | UI 用 WPF | 用 **WinForms** | 托盘图标、单文件发布、代码量都更省，界面需求本身很轻 |
 | 独立 `tests/LinkMouse.Tests` 项目 | **没有**，改为程序内置 `--selftest`（19 项） | 核心风险都在「本机真实环境」上（钩子能否装、加密通道能否往返、并发 nonce、重连），xunit 断言不了，只能在实机上跑 |
 | 文件拖拽互传 | **剪贴板文件同步**（Ctrl+C → Ctrl+V） | 跨屏拖拽在 Windows 上没有系统级接口，模拟出来的体验反而更差 |
-| 目录 `PLAN.md` | 改名 `docs/DESIGN.md` | 开源后根目录留给 README |
-| 单独的 `docs/排错.md` | 并入 `docs/使用说明.md` 第五章 | 散成两份反而不好查 |
-| 只做局域网 | 增加了**蓝牙 RFCOMM** 传输 | 协议层只认 `Stream`，换链路几乎零成本，见 `docs/蓝牙接入评估.md` |
+| 目录 `PLAN.md` | 改名 `docs/design.zh-CN.md` | 开源后根目录留给 README |
+| 单独的 `docs/排错.md` | 并入 `docs/user-guide.zh-CN.md` 第五章 | 散成两份反而不好查 |
+| 只做局域网 | 增加了**蓝牙 RFCOMM** 传输 | 协议层只认 `Stream`，换链路几乎零成本，见 `docs/bluetooth-evaluation.zh-CN.md` |
 | 未计划 MSI | 免安装单文件 + 托盘卸载 | 免安装是这类工具的核心体验优势 |
 
 ---

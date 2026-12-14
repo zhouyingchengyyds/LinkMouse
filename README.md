@@ -4,8 +4,8 @@
 
 # LinkMouse
 
-**一套键盘鼠标，控制多台 Windows 电脑。**
-鼠标从屏幕边缘继续往外推，就滑到另一台机器上——像两台电脑接在同一块屏幕上。
+**One keyboard, one mouse, many Windows PCs.**
+Push the cursor past the edge of the screen and it lands on the next machine — as if they shared one monitor.
 
 [![Release](https://img.shields.io/github/v/release/zhouyingchengyyds/LinkMouse?color=2f6fdd&label=release)](https://github.com/zhouyingchengyyds/LinkMouse/releases)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
@@ -13,69 +13,71 @@
 [![License](https://img.shields.io/github/license/zhouyingchengyyds/LinkMouse?color=green)](LICENSE)
 [![Build](https://github.com/zhouyingchengyyds/LinkMouse/actions/workflows/build.yml/badge.svg)](https://github.com/zhouyingchengyyds/LinkMouse/actions/workflows/build.yml)
 
-[English](README.en.md) · [使用说明](docs/使用说明.md) · [设计方案](docs/DESIGN.md)
+[中文](README.zh-CN.md) · [User guide (CN)](docs/user-guide.zh-CN.md) · [Design notes (CN)](docs/design.zh-CN.md)
 
-<img src="docs/ui-ip-host.png" width="640" alt="LinkMouse 主界面">
+<img src="docs/ui-ip-host.png" width="640" alt="LinkMouse UI">
 
 </div>
 
 ---
 
-## 这是什么
+## What it is
 
-LinkMouse 是一个**软件 KVM**：不传屏幕画面，只传键鼠事件。
+LinkMouse is a **software KVM**: it sends input events, not pixels.
 
-- 鼠标移到屏幕边缘继续推 → 指针出现在另一台电脑上，点击、滚轮、键盘全部作用在那台机器
-- 推回来 → 控制权自动还给本机
-- 局域网直连（WiFi / 网线），也能走**蓝牙**，不需要路由器、不需要账号、不需要外网
-- 单文件免安装 exe，**不需要装 .NET 运行时**，拷过去双击就能用
+- Push the cursor past the screen edge and it appears on the other machine — clicks, wheel and keyboard all act there
+- Push it back and control returns to this machine
+- Direct over the LAN (Wi-Fi or Ethernet), or over **Bluetooth** — no router, no account, no internet
+- A single portable `.exe` with **no .NET runtime to install** — copy it over, double-click, done
 
-它和远程桌面不是一类东西。RDP / VNC / ToDesk 传的是画面，会有编码延迟、色彩损失、本机屏幕变黑；LinkMouse 每秒只传几百字节的输入事件，实测延迟 5–15ms，两台机器的屏幕都保持原生画质。
+It is not in the same category as remote desktop. RDP / VNC / ToDesk stream your screen, which means encoding latency, colour loss and a local display that goes black. LinkMouse moves a few hundred bytes per second of pointer and key events instead — 5–15 ms latency on a LAN, and both screens stay pixel-perfect at native resolution.
 
 ---
 
-## 功能
+## Features
 
 | | |
 |---|---|
-| **无缝边缘穿越** | 四向判定，20px 推进阈值 + 迟滞防抖；从边缘哪个高度出去就从哪个高度进来 |
-| **键盘完整跟随** | 转发 scanCode + 扩展位，中文输入法、Ctrl/Alt/Win 组合键、长按重复、Caps/Num 状态全部正常 |
-| **多设备** | 一台主控端连多台被控端，每台单独设置方向（右 / 左 / 上 / 下），同边多台按屏幕尺寸自动分段 |
-| **多显示器 / 混合 DPI** | 每台机器的屏幕取并集；全链路物理像素，125% / 150% 缩放不错位 |
-| **剪贴板同步** | 文字双向同步；**复制文件也能同步**——在 A 上 Ctrl+C，到 B 上 Ctrl+V 直接粘出文件 |
-| **配对与加密** | ECDH (P-256) + 6 位配对码，之后 AES-256-GCM 全链路加密，每帧 nonce 递增防重放 |
-| **断线保护** | 心跳 3 次丢失 / 对方退出 / 拔网线 → 1 秒内自动收回控制权并松开按住的键，绝不会把你锁在远端 |
-| **自动重连** | 连过的设备留在列表里，断线自动重连；配对过免配对码；对方换 IP 也能按机器标识找回 |
-| **蓝牙直连** | 没有局域网也能用：复用了整条加密通道，只把 TCP 换成蓝牙 RFCOMM（[评估文档](docs/蓝牙接入评估.md)） |
-| **管理员窗口** | 清单 `highestAvailable`，管理员账户下自动提权，可以操作应用商店、任务管理器这类 UIPI 保护的窗口 |
-| **开机自启** | 走任务计划程序，登录后**静默**以最高权限启动到托盘，不弹 UAC、电池供电也不被掐 |
-| **内置自检** | `--selftest` 跑 19 项环境与协议检查，从钩子安装到加密通道往返、并发发送、断线重连 |
-| **干净卸载** | 不装服务、不装驱动、不写注册表启动项；托盘一键卸载，清掉配置和任务计划 |
+| **Seamless edge crossing** | Four directions, 20 px push threshold with hysteresis; leave the edge at any height and you arrive at the same height on the other side |
+| **Full keyboard takeover** | Forwards scancode + extended flag, so IMEs, Ctrl/Alt/Win chords, key repeat and Caps/Num state all behave |
+| **Multiple devices** | One host drives several controlled machines, each placed on its own side (right / left / up / down); several on the same edge are segmented by screen size |
+| **Multi-monitor & mixed DPI** | Every machine contributes the union of its screens; physical pixels end to end, so 125% / 150% scaling stays aligned |
+| **Clipboard sync** | Text both ways, and **files**: Ctrl+C on A, Ctrl+V on B pastes the file out |
+| **Pairing & encryption** | ECDH (P-256) with a 6-digit PIN, then AES-256-GCM on every frame with an incrementing nonce to stop replay |
+| **Fail-safe** | Three lost heartbeats, the peer quitting or an unplugged cable hands control back within a second and releases held keys — you never get stranded on the remote |
+| **Auto-reconnect** | Known devices stay in the list and reattach on their own; paired devices skip the PIN; a changed IP is still found by machine identity |
+| **Bluetooth direct** | No LAN at all? The whole encrypted channel is reused, with TCP swapped for Bluetooth RFCOMM ([evaluation](docs/bluetooth-evaluation.zh-CN.md)) |
+| **Elevated windows work** | `highestAvailable` manifest: under an admin account it elevates itself, so Store apps, Task Manager and other UIPI-protected windows accept input |
+| **Silent autostart** | A scheduled task at highest privilege starts it to the tray after login — no UAC prompt, and it isn't throttled on battery |
+| **Built-in self-test** | `--selftest` runs 19 environment and protocol checks, from hook installation to an encrypted round trip, concurrent sends and reconnect |
+| **Clean uninstall** | No service, no driver, no registry Run key; one click in the tray removes the config and the scheduled task |
 
 ---
 
-## 快速开始
+## Quick start
 
-### 1. 免安装使用
+### 1. Portable, no install
 
-1. 到 [Releases](https://github.com/zhouyingchengyyds/LinkMouse/releases) 下载 `LinkMouse.exe`，两台电脑各放一份
-2. 双击运行，UAC 弹窗点「**是**」（需要管理员权限才能操作管理员窗口）
-3. 首次运行允许防火墙访问**专用网络**
-4. 被控的那台选「被控端 · 接收」→ 点「开始监听」，记下显示的 **IP** 和 **6 位配对码**
-5. 插着键鼠的那台选「主控端 · 操作」→ 填 IP（或点「扫描」）→「连接」→ 输入配对码
-6. 把鼠标推过屏幕边缘，开始用
+> The app UI is currently Chinese only. The steps below give each button in English with its Chinese label in parentheses.
 
-配对只需一次。详细的图文步骤、蓝牙连接、排错表见 **[使用说明](docs/使用说明.md)**。
+1. Grab `LinkMouse.exe` from [Releases](https://github.com/zhouyingchengyyds/LinkMouse/releases) and put a copy on both machines
+2. Run it and click **Yes** on the UAC prompt (admin rights are needed to drive admin windows)
+3. On first run, allow it through the firewall for **private networks**
+4. On the machine to be controlled: **Controlled · receive（被控端 · 接收）** → **Start listening（开始监听）**, then note the **IP** and the **6-digit code**
+5. On the machine with the keyboard: **Host · control（主控端 · 操作）** → enter the IP (or hit **Scan（扫描）**) → **Connect（连接）** → type the code
+6. Push the cursor past the screen edge
 
-### 2. 从源码构建
+Pairing is one-time. Full step-by-step with screenshots, Bluetooth setup and the troubleshooting table is in the **[user guide (CN)](docs/user-guide.zh-CN.md)**.
 
-需要 [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)：
+### 2. Build from source
+
+Requires the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0):
 
 ```bat
 build.cmd
 ```
 
-或直接：
+Or directly:
 
 ```bash
 dotnet publish src/LinkMouse.App/LinkMouse.App.csproj -c Release -r win-x64 \
@@ -86,142 +88,142 @@ dotnet publish src/LinkMouse.App/LinkMouse.App.csproj -c Release -r win-x64 \
   -o dist
 ```
 
-产物是 `dist/LinkMouse.exe`，约 70MB 自包含单文件。
+The output is `dist/LinkMouse.exe`, a self-contained single file of about 70 MB.
 
 ---
 
-## 工作原理
+## How it works
 
-核心只有三件事：**抓得住、传得快、注入得进去**。
+Three things have to hold: **capture without losing events, move them fast, inject them cleanly.**
 
 ```mermaid
 flowchart LR
-  subgraph A["主机 A · 插着物理键鼠"]
+  subgraph A["Host A · physical keyboard and mouse"]
     direction TB
-    HK["WH_MOUSE_LL / WH_KEYBOARD_LL<br/>低级钩子（独立线程 + 消息泵）"]
-    Q["环形队列<br/>回调里只入队，不做 IO"]
-    V["虚拟指针 + 边缘判定<br/>20px 阈值 / 8px 死区 / 150ms 冷却"]
-    ENC["帧编码 + AES-256-GCM"]
+    HK["WH_MOUSE_LL / WH_KEYBOARD_LL<br/>low-level hooks, own thread + message pump"]
+    Q["ring buffer<br/>callback only enqueues, no I/O"]
+    V["virtual pointer + edge test<br/>20px threshold / 8px dead zone / 150ms cooldown"]
+    ENC["frame encode + AES-256-GCM"]
     HK --> Q --> V --> ENC
   end
 
-  subgraph B["主机 B · 被控"]
+  subgraph B["Controlled B"]
     direction TB
-    DEC["解密 + 帧解析"]
-    INJ["SendInput<br/>绝对坐标 + KEYEVENTF_SCANCODE"]
+    DEC["decrypt + decode"]
+    INJ["SendInput<br/>absolute coords + KEYEVENTF_SCANCODE"]
     DEC --> INJ
   end
 
-  ENC ==>|"TCP :47823（NoDelay）<br/>或 蓝牙 RFCOMM"| DEC
+  ENC ==>|"TCP :47823 (NoDelay)<br/>or Bluetooth RFCOMM"| DEC
 ```
 
-**几个决定成败的细节**（这些坑踩过才写得出来）：
+The parts that actually decide whether this works — each one learned the hard way:
 
-- **钩子回调里绝不做任何 IO**。低级钩子必须在装钩子的那个线程上有消息循环，回调超过 1ms Windows 会**静默卸载**钩子——键鼠突然失灵，没有任何报错。所以回调只做「判断注入标记 → 入队 → return」，另有看门狗定期自检重装。
-- **自己注入的事件打魔数标记**（`dwExtraInfo = 0x4C4D4F55`），回调里识别后放行，否则会自激成死循环。
-- **越界判定用虚拟指针，不是系统光标**。LOCAL 时虚拟指针跟随真实光标；REMOTE 时继续在目标屏坐标系里累加。
-- **落点按比例换算**：`t = (y - edgeTop) / edgeHeight`，从边缘哪个高度出去就从哪个高度进来，两块屏分辨率不同也自然成立。
-- **绝对坐标注入**不受「提高指针精确度」加速曲线影响，不会漂移。
-- **指针事件走「最新值覆盖」**，网络抖动时丢的是中间帧而不是越积越多的队列；按键事件走独立可靠队列。
+- **Never do I/O in a hook callback.** A low-level hook callback slower than ~1 ms gets the hook *silently uninstalled* by Windows — the mouse just dies, with no error anywhere. So the callback only tags injected events, enqueues and returns, and a watchdog reinstalls the hook if it vanishes.
+- **Tag your own injections** with `dwExtraInfo = 0x4C4D4F55`, or the hook re-captures them and you build a feedback loop.
+- **Edge testing uses a virtual pointer, not the system cursor.** While local, the virtual pointer follows the real cursor; while remote, it keeps accumulating in the target's coordinate space.
+- **Proportional landing**: `t = (y - edgeTop) / edgeHeight` — the height you leave at is the height you arrive at, which holds across different resolutions.
+- **Absolute coordinate injection** is immune to "Enhance pointer precision" acceleration, so nothing drifts.
+- **Pointer events are latest-value-wins** — under network jitter you drop intermediate frames instead of building a backlog; key events get their own reliable queue.
 
-完整设计（坐标与 DPI、故障安全、风险对策、里程碑）见 **[docs/DESIGN.md](docs/DESIGN.md)**。
+Design rationale, DPI handling, fail-safe design, risks and milestones: **[docs/design.zh-CN.md](docs/design.zh-CN.md)** (Chinese).
 
 ---
 
-## 协议与安全
+## Protocol & security
 
-帧格式 `[4B 长度][1B 类型][payload]`，小端。TCP 默认 47823，UDP 发现 47824。
+Frames are `[4B length][1B type][payload]`, little-endian. TCP 47823 by default, UDP discovery on 47824.
 
-| 类型 | 名称 | 说明 |
+| Type | Name | Meaning |
 |---|---|---|
-| `0x01` | Hello | 版本、机器名、角色、屏幕矩形、DPI |
-| `0x02/0x03` | AuthChallenge / Response | ECDH 公钥 + PIN 证明 |
-| `0x04` | AuthResult | 成功 + 会话密钥确认 |
-| `0x10` | PointerAbs | 目标屏物理像素坐标 |
-| `0x11` | PointerRel | 相对位移（降级模式） |
-| `0x12/0x13` | Button / Wheel | 按键、滚轮（含横向） |
-| `0x14` | Key | scanCode + 扩展位 + 按下/抬起 |
-| `0x1F` | Batch | 高频时的批量帧 |
-| `0x20` | Clipboard | UTF-8 文本 / 文件清单 |
-| `0x30/0x31` | Heartbeat / Stats | 1s 心跳、延迟统计 |
-| `0x40` | ReturnRequest | 反向越界，请求交还控制权 |
+| `0x01` | Hello | Version, machine name, role, screen rectangle, DPI |
+| `0x02/0x03` | AuthChallenge / Response | ECDH public keys + PIN proof |
+| `0x04` | AuthResult | Success + session key confirmation |
+| `0x10` | PointerAbs | Physical-pixel coordinates in the target screen |
+| `0x11` | PointerRel | Relative delta (fallback mode) |
+| `0x12/0x13` | Button / Wheel | Buttons and wheel, horizontal included |
+| `0x14` | Key | Scancode + extended flag + down/up |
+| `0x1F` | Batch | Batched frames under high frequency |
+| `0x20` | Clipboard | UTF-8 text / file manifest |
+| `0x30/0x31` | Heartbeat / Stats | 1 s heartbeat, latency stats |
+| `0x40` | ReturnRequest | Reverse crossing, asks for control back |
 
-**安全模型**：
+**Security model**:
 
-1. 首次配对：Host 显示 6 位 PIN，Client 输入后双方 ECDH（P-256），`HKDF(shared, salt=PIN, info=transcript)` 派生会话密钥
-2. 之后凭据用 **DPAPI** 加密存本机，重连免 PIN
-3. 传输 **AES-256-GCM**，每帧 nonce 递增，防重放与篡改
-4. 只监听局域网，不连外网，无遥测、无账号、无云端
+1. First pairing: the host shows a 6-digit PIN, the client types it, and both sides run ECDH (P-256). `HKDF(shared, salt=PIN, info=transcript)` derives the session key
+2. Credentials are sealed with **DPAPI** on the local machine, so reconnecting needs no PIN
+3. Transport is **AES-256-GCM** with an incrementing per-frame nonce, which stops replay and tampering
+4. LAN only. No outbound connections, no telemetry, no accounts, no cloud
 
-> **关于杀毒软件**：全局键鼠钩子 + `SendInput` 是键盘记录器的典型技术特征，误报是正常的。代码全部开源可审计：**不记录、不落盘、不外传**任何按键内容，日志只写连接状态和错误原因。加信任即可。
+> **About antivirus**: global keyboard and mouse hooks plus `SendInput` are the signature of a keylogger, so false positives are expected. The code is fully open source and auditable: **nothing is recorded, persisted or transmitted** — the log holds connection state and error reasons only. Add it to your allowlist.
 
 ---
 
-## 已知限制
+## Known limitations
 
-这些是 Windows 的安全边界，不是 bug，也不会去绕：
+These are Windows security boundaries, not bugs, and there are no plans to work around them:
 
-| 限制 | 原因 |
+| Limitation | Why |
 |---|---|
-| UAC 弹窗、锁屏界面、Ctrl+Alt+Del 控制不了 | 安全桌面不接受普通进程注入，需要 SYSTEM 服务。遇到时按热键 `Ctrl + Alt + Space` 收回本机 |
-| 以 SYSTEM 身份运行的服务窗口收不到输入 | 完整性级别高于管理员，Windows 设计如此 |
-| 部分游戏 / 反作弊 / 全屏独占程序无响应 | 它们走 Raw Input 或屏蔽合成输入，不做绕过 |
-| 控制对方时，本机光标停在屏幕中央 | 本机光标被「钉」在锚点上用于计算位移，不影响使用 |
-| 剪贴板只同步文字和文件 | 图片 / 富文本尚未支持 |
-| 蓝牙下不能传文件、指针略有拖滞 | 蓝牙 100–200 KB/s 带宽决定，剪贴板文字照常 |
-| 只支持 Windows | macOS / Linux 在路线图里，代码已留抽象层 |
+| UAC prompts, the lock screen and Ctrl+Alt+Del can't be driven | The secure desktop rejects input from ordinary processes; it would take a SYSTEM service. When you hit one, `Ctrl + Alt + Space` pulls control back |
+| Windows running as SYSTEM don't receive input | Their integrity level sits above admin — by Windows design |
+| Some games, anti-cheat and full-screen exclusive apps don't respond | They use Raw Input or block synthetic input; no workarounds are attempted |
+| The local cursor parks at screen centre while you drive the remote | It is pinned there as the anchor for delta; harmless in practice |
+| Clipboard syncs text and files only | Images and rich text are not supported yet |
+| No file transfer over Bluetooth, slight pointer lag | Bluetooth tops out at 100–200 KB/s; clipboard text works as usual |
+| Windows only | macOS and Linux are on the roadmap; the code already has the abstraction |
 
 ---
 
-## 自检
+## Self-test
 
-出问题时先跑一次内置自检，比猜快：
+When something misbehaves, run the built-in self-test before guessing:
 
 ```
 LinkMouse.exe --selftest
 ```
 
-同目录生成 `selftest.log`，19 项覆盖：进程位数、`INPUT` 结构布局、屏幕枚举、协议编解码、布局分段、配对握手、加密通道往返、错误配对码是否被拒、**多线程并发发送加密帧**、排队发送、蓝牙适配器可用性、被控端会话、断线重连、心跳超时回收、不计睡眠的时钟、钩子装卸、当前权限。全 PASS 说明环境没问题。
+It writes `selftest.log` next to the executable. The 19 checks cover: process bitness, `INPUT` struct layout, screen enumeration, protocol encode/decode, layout segmentation, the pairing handshake, an encrypted round trip, rejection of a wrong PIN, **concurrent encrypted sends from multiple threads**, queued sends, Bluetooth adapter availability, the controlled-side session, reconnect, heartbeat timeout recovery, a clock that ignores sleep, hook install/uninstall and current privileges. All PASS means the environment is fine.
 
 ---
 
-## 路线图
+## Roadmap
 
-- [x] v0.2 — 边缘穿越、加密配对、剪贴板同步、多设备、多显示器
-- [x] v0.2.5 — 修并发 nonce 竞态（断连根因）、心跳改用不计睡眠时钟、自动重连
-- [x] v0.2.6 — UIPI 权限修复、自启改任务计划程序
-- [x] v0.2.7 — 修蓝牙模式下启动崩溃（`ArgumentOutOfRangeException`）
-- [ ] 剪贴板图片 / 富文本
-- [ ] 可视化布局编辑器（拖拽排屏）
-- [ ] 跨互联网（中继服务器）
-- [ ] macOS / Linux 支持
+- [x] v0.2 — edge crossing, encrypted pairing, clipboard sync, multiple devices, multi-monitor
+- [x] v0.2.5 — fixed the concurrent-nonce race (the root cause of dropped connections), heartbeat moved to a sleep-proof clock, auto-reconnect
+- [x] v0.2.6 — UIPI permission fix, autostart moved to the scheduled task
+- [x] v0.2.7 — fixed a startup crash in Bluetooth mode (`ArgumentOutOfRangeException`)
+- [ ] Clipboard images / rich text
+- [ ] Visual layout editor (drag screens into place)
+- [ ] Over the internet (relay server)
+- [ ] macOS / Linux support
 
 ---
 
-## 文档
+## Documentation
 
-| 文档 | 内容 |
+| Document | Contents |
 |---|---|
-| [使用说明](docs/使用说明.md) | 图文步骤、蓝牙连接、快捷键、限制、完整排错表 |
-| [设计方案](docs/DESIGN.md) | 技术选型、架构、坐标与 DPI、故障安全、协议草案、风险对策 |
-| [蓝牙接入评估](docs/蓝牙接入评估.md) | 蓝牙 PAN / RFCOMM / BLE 三条路的代价对比与改造路径 |
+| [User guide (CN)](docs/user-guide.zh-CN.md) | Step-by-step setup, Bluetooth, shortcuts, limitations, full troubleshooting table |
+| [Design notes (CN)](docs/design.zh-CN.md) | Technology choices, architecture, coordinates and DPI, fail-safe design, protocol draft, risks |
+| [Bluetooth evaluation (CN)](docs/bluetooth-evaluation.zh-CN.md) | Cost comparison of Bluetooth PAN / RFCOMM / BLE and the path taken |
 
 ---
 
-## 目录结构
+## Project layout
 
 ```
 LinkMouse/
 ├── src/
-│   ├── LinkMouse.App/     WinForms 主程序（Host + Client 双角色、托盘、配置、自检）
-│   ├── LinkMouse.Core/    协议、帧编解码、ECDH/AES-GCM、输入模型
-│   └── LinkMouse.Win32/   钩子、注入、屏幕/DPI、蓝牙
-├── docs/                  截图与文档
-├── build.cmd              单文件发布脚本
-└── dist/                  构建产物（不入库）
+│   ├── LinkMouse.App/     WinForms app (Host + Client roles, tray, config, self-test)
+│   ├── LinkMouse.Core/    protocol, frame codec, ECDH/AES-GCM, input model
+│   └── LinkMouse.Win32/   hooks, injection, screens/DPI, Bluetooth
+├── docs/                  screenshots and documents
+├── build.cmd              single-file publish script
+└── dist/                  build output (not tracked)
 ```
 
-约 9,200 行 C#，无第三方 NuGet 依赖。
+About 9,200 lines of C#, no third-party NuGet dependencies.
 
 ---
 
@@ -229,4 +231,4 @@ LinkMouse/
 
 [MIT](LICENSE) © 2026 zhouyingchengyyds
 
-如果它帮你省下了一套 KVM 切换器，欢迎点个 ⭐。
+If it saved you a KVM switch, a ⭐ is welcome.
