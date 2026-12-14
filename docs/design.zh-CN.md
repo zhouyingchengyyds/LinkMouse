@@ -1,5 +1,7 @@
 # LinkMouse 跨屏键鼠 — 设计方案
 
+> English: [Design Notes](design.md)
+
 > 目标：两台在同一 WiFi 下的电脑，共用一套鼠标键盘；指针滑过屏幕边缘就进入另一台电脑。
 > 版本：v0.2.7 · 2026-12-02
 >

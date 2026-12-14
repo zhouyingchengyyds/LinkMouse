@@ -1,5 +1,6 @@
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
+using LinkMouse.Core;
 
 namespace LinkMouse.Win32;
 
@@ -93,8 +94,8 @@ public static class Bluetooth
         {
             int code = NativeMethods.WSAGetLastError();
             error = radio == null
-                ? $"没有蓝牙适配器，或蓝牙协议栈没起来（错误码 {code}）"
-                : $"{Describe(code)}（错误码 {code}）";
+                ? Loc.T($"没有蓝牙适配器，或蓝牙协议栈没起来（错误码 {code}）", $"No Bluetooth adapter, or the Bluetooth stack is not running (error code {code})")
+                : Loc.T($"{Describe(code)}（错误码 {code}）", $"{Describe(code)} (error code {code})");
             return null;
         }
 
@@ -113,7 +114,7 @@ public static class Bluetooth
             if (bindCode != 0)
             {
                 int code = NativeMethods.WSAGetLastError();
-                error = $"{Describe(code)}（错误码 {code}）";
+                error = Loc.T($"{Describe(code)}（错误码 {code}）", $"{Describe(code)} (error code {code})");
                 return null;
             }
 
@@ -121,7 +122,7 @@ public static class Bluetooth
             if (NativeMethods.getsockname(probe, ref local, ref size) == 0 && local.Address != 0)
                 return FormatAddress(local.Address);
 
-            error = "读不到蓝牙适配器地址";
+            error = Loc.T("读不到蓝牙适配器地址", "Cannot read the Bluetooth adapter address");
             return null;
         }
         finally
@@ -155,7 +156,7 @@ public static class Bluetooth
             if (probe == NativeMethods.InvalidSocket)
             {
                 int code = NativeMethods.WSAGetLastError();
-                error = $"蓝牙不可用：{Describe(code)}（错误码 {code}）";
+                error = Loc.T($"蓝牙不可用：{Describe(code)}（错误码 {code}）", $"Bluetooth unavailable: {Describe(code)} (error code {code})");
                 return false;
             }
 
@@ -178,7 +179,7 @@ public static class Bluetooth
             }
         }
 
-        error = $"蓝牙不可用：{Describe(lastError)}（错误码 {lastError}）";
+        error = Loc.T($"蓝牙不可用：{Describe(lastError)}（错误码 {lastError}）", $"Bluetooth unavailable: {Describe(lastError)} (error code {lastError})");
         return false;
     }
 
@@ -187,17 +188,17 @@ public static class Bluetooth
     {
         return code switch
         {
-            WsaNotInitialised => "Winsock 没有初始化",
-            Wsaafnosupport => "系统没有可用的蓝牙协议栈（可能是精简版系统，或驱动没装好）",
-            WsaenetDown => "蓝牙适配器没有启用——检查蓝牙开关、飞行模式，或设备管理器里是否被禁用",
-            Wsaetimedout => "对方没有响应——确认对方蓝牙已打开、两台电脑已配对、并且在范围内（约 10 米）",
-            Wsaconnrefused => "对方这个频道上没有监听——确认对方已点「开始监听」，且两台电脑的版本一致",
-            Wsaehostdown => "对方设备不可达——先在 Windows 蓝牙设置里配对这两台电脑",
-            Wsaeaddrinuse => "蓝牙频道已被占用",
-            Wsaeaddrnotavail => "系统拒绝了蓝牙地址——多半是本机蓝牙没打开、适配器被禁用或驱动异常。打开蓝牙、退出飞行模式，或在设备管理器里启用蓝牙适配器后重试",
-            Wsaeacces => "系统拒绝了蓝牙连接——两台电脑需要先在 Windows 设置里配对",
-            Wsaenotsock => "蓝牙连接已关闭",
-            _ => $"蓝牙错误 {code}（{new SocketException(code).Message}）",
+            WsaNotInitialised => Loc.T("Winsock 没有初始化", "Winsock has not been initialised"),
+            Wsaafnosupport => Loc.T("系统没有可用的蓝牙协议栈（可能是精简版系统，或驱动没装好）", "No Bluetooth stack is available (the OS may be a trimmed build, or the driver is not installed)"),
+            WsaenetDown => Loc.T("蓝牙适配器没有启用——检查蓝牙开关、飞行模式，或设备管理器里是否被禁用", "The Bluetooth adapter is not enabled — check the Bluetooth switch, Airplane mode, or Device Manager"),
+            Wsaetimedout => Loc.T("对方没有响应——确认对方蓝牙已打开、两台电脑已配对、并且在范围内（约 10 米）", "The other PC is not responding — make sure Bluetooth is on, the PCs are paired, and both are in range (about 10 m)"),
+            Wsaconnrefused => Loc.T("对方这个频道上没有监听——确认对方已点「开始监听」，且两台电脑的版本一致", "Nothing is listening on that channel — make sure the other PC clicked \"Start listening\" and both PCs run the same version"),
+            Wsaehostdown => Loc.T("对方设备不可达——先在 Windows 蓝牙设置里配对这两台电脑", "The other device is unreachable — pair the two PCs in Windows Bluetooth settings first"),
+            Wsaeaddrinuse => Loc.T("蓝牙频道已被占用", "The Bluetooth channel is already in use"),
+            Wsaeaddrnotavail => Loc.T("系统拒绝了蓝牙地址——多半是本机蓝牙没打开、适配器被禁用或驱动异常。打开蓝牙、退出飞行模式，或在设备管理器里启用蓝牙适配器后重试", "The system rejected the Bluetooth address — Bluetooth is probably off, the adapter disabled, or the driver is faulty. Turn on Bluetooth, exit Airplane mode, or enable the adapter in Device Manager and retry"),
+            Wsaeacces => Loc.T("系统拒绝了蓝牙连接——两台电脑需要先在 Windows 设置里配对", "The system rejected the Bluetooth connection — pair the two PCs in Windows Settings first"),
+            Wsaenotsock => Loc.T("蓝牙连接已关闭", "The Bluetooth connection is closed"),
+            _ => Loc.T($"蓝牙错误 {code}（{new SocketException(code).Message}）", $"Bluetooth error {code} ({new SocketException(code).Message})"),
         };
     }
 
@@ -219,7 +220,7 @@ public static class Bluetooth
 
             if (NativeMethods.WSAStartup(0x0202, ref data) != 0)
             {
-                error = "网络子系统不可用（WSAStartup 失败）";
+                error = Loc.T("网络子系统不可用（WSAStartup 失败）", "The network subsystem is unavailable (WSAStartup failed)");
                 return false;
             }
 
@@ -402,7 +403,7 @@ public sealed class BthListener : IDisposable
         if (socket == Bluetooth.NativeMethods.InvalidSocket)
         {
             int code = Bluetooth.NativeMethods.WSAGetLastError();
-            error = $"创建蓝牙 socket 失败：{Bluetooth.Describe(code)}（错误码 {code}）";
+            error = Loc.T($"创建蓝牙 socket 失败：{Bluetooth.Describe(code)}（错误码 {code}）", $"Failed to create Bluetooth socket: {Bluetooth.Describe(code)} (error code {code})");
             return false;
         }
 
@@ -419,7 +420,7 @@ public sealed class BthListener : IDisposable
                 if (Bluetooth.NativeMethods.listen(socket, 4) != 0)
                 {
                     int listenCode = Bluetooth.NativeMethods.WSAGetLastError();
-                    error = $"监听失败：{Bluetooth.Describe(listenCode)}（错误码 {listenCode}）";
+                    error = Loc.T($"监听失败：{Bluetooth.Describe(listenCode)}（错误码 {listenCode}）", $"Listen failed: {Bluetooth.Describe(listenCode)} (error code {listenCode})");
                     Bluetooth.NativeMethods.closesocket(socket);
                     return false;
                 }
@@ -435,14 +436,14 @@ public sealed class BthListener : IDisposable
             if (reason != 10048)
             {
                 // 直接说人话，界面会把它拼在「蓝牙不可用：」后面
-                error = $"{Bluetooth.Describe(reason)}（错误码 {reason}）";
+                error = Loc.T($"{Bluetooth.Describe(reason)}（错误码 {reason}）", $"{Bluetooth.Describe(reason)} (error code {reason})");
                 Bluetooth.NativeMethods.closesocket(socket);
                 return false;
             }
         }
 
         Bluetooth.NativeMethods.closesocket(socket);
-        error = "蓝牙频道 5~30 全被占用，没有可用频道";
+        error = Loc.T("蓝牙频道 5~30 全被占用，没有可用频道", "Bluetooth channels 5–30 are all in use; no free channel");
         return false;
     }
 
@@ -531,7 +532,7 @@ public sealed class BthStream : Stream
 
         if (!Bluetooth.TryParseAddress(address, out string normalized, out ulong target))
         {
-            error = $"蓝牙地址格式不对：{address}。应该形如 AA:BB:CC:DD:EE:FF，在对方「被控端」界面上能看到。";
+            error = Loc.T($"蓝牙地址格式不对：{address}。应该形如 AA:BB:CC:DD:EE:FF，在对方「被控端」界面上能看到。", $"Invalid Bluetooth address: {address}. It should look like AA:BB:CC:DD:EE:FF and is shown on the other PC in the Controlled view.");
             return null;
         }
 
@@ -555,7 +556,7 @@ public sealed class BthStream : Stream
                 return null;
         }
 
-        error = $"{normalized} 上没有找到监听（已试 {string.Join("、", channels)} 频道）。确认对方已点「开始监听」。";
+        error = Loc.T($"{normalized} 上没有找到监听（已试 {string.Join("、", channels)} 频道）。确认对方已点「开始监听」。", $"Nothing is listening on {normalized} (tried channels {string.Join(", ", channels)}). Make sure the other PC clicked \"Start listening\".");
         return null;
     }
 
@@ -577,7 +578,7 @@ public sealed class BthStream : Stream
         if (socket == Bluetooth.NativeMethods.InvalidSocket)
         {
             code = Bluetooth.NativeMethods.WSAGetLastError();
-            error = "创建蓝牙 socket 失败：" + Bluetooth.Describe(code);
+            error = Loc.T("创建蓝牙 socket 失败：", "Failed to create Bluetooth socket: ") + Bluetooth.Describe(code);
             return null;
         }
 
@@ -599,7 +600,7 @@ public sealed class BthStream : Stream
             Bluetooth.NativeMethods.shutdown(socket, 2);
             Bluetooth.NativeMethods.closesocket(socket);
             code = 10060;
-            error = "连接蓝牙设备超时。确认对方蓝牙已打开、两台电脑已在 Windows 设置里配对，并且在范围内。";
+            error = Loc.T("连接蓝牙设备超时。确认对方蓝牙已打开、两台电脑已在 Windows 设置里配对，并且在范围内。", "Timed out connecting to the Bluetooth device. Make sure Bluetooth is on, the PCs are paired in Windows Settings, and both are in range.");
             return null;
         }
 
@@ -696,7 +697,7 @@ public sealed class BthStream : Stream
                                 return 0;
 
                             if (Environment.TickCount64 >= deadline)
-                                throw new IOException("读取超时", new SocketException(code));
+                                throw new IOException(Loc.T("读取超时", "Read timed out"), new SocketException(code));
 
                             continue;
                         }
@@ -747,7 +748,7 @@ public sealed class BthStream : Stream
 
                             // send 的超时是「每次调用」的，大帧要按整体预算判断是否还来得及
                             if (sent < count && Environment.TickCount64 >= deadline)
-                                throw new IOException("发送超时", new SocketException(SocketErrorTimeout));
+                                throw new IOException(Loc.T("发送超时", "Send timed out"), new SocketException(SocketErrorTimeout));
 
                             continue;
                         }

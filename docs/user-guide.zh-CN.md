@@ -1,5 +1,7 @@
 # LinkMouse 使用说明（v0.2.7）
 
+> English: [User Guide](user-guide.md)
+
 一套键盘鼠标控制多台 Windows 电脑，局域网或蓝牙直连，不传画面、不占带宽。
 鼠标从本机屏幕边缘继续往外推，就滑到另一台电脑上——和两台机器接同一块屏一样。
 
@@ -100,6 +102,13 @@
 - 两台电脑的蓝牙适配器都要支持「经典蓝牙」（BR/EDR）。只有 BLE 的适配器不支持，会在日志里看到提示。
 
 排错见第五节「蓝牙连不上」。
+
+### 7. 界面语言
+
+界面语言跟随系统：中文系统显示中文，其他系统显示英文。也可以手动指定：
+
+- 命令行：`LinkMouse.exe --lang zh` 或 `LinkMouse.exe --lang en`（也支持 `--lang=zh` / `--lang=en`）
+- 环境变量：`LINKMOUSE_LANG=zh` 或 `LINKMOUSE_LANG=en`
 
 ---
 

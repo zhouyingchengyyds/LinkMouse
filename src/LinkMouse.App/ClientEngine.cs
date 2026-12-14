@@ -98,9 +98,9 @@ public sealed class ClientEngine : IDisposable
             {
                 _responder = new DiscoveryResponder();
                 if (!_responder.Start(Environment.MachineName, port, _machineId.ToString("N"), out string discoveryError))
-                    Log?.Invoke("局域网发现不可用：" + discoveryError);
+                    Log?.Invoke(Loc.T("局域网发现不可用：", "LAN discovery unavailable: ") + discoveryError);
                 else
-                    Log?.Invoke("已开启局域网自动发现");
+                    Log?.Invoke(Loc.T("已开启局域网自动发现", "LAN auto-discovery enabled"));
             }
 
             string bluetoothError;
@@ -109,20 +109,25 @@ public sealed class ClientEngine : IDisposable
                 StartBluetooth(out bluetoothError);
             else
             {
-                bluetoothError = "未开启蓝牙监听";
+                bluetoothError = Loc.T("未开启蓝牙监听", "Bluetooth listening is off");
                 BluetoothError = bluetoothError;
             }
 
             error = string.Empty;
-            Log?.Invoke($"正在监听 {port} 端口，配对码 {Pin}" +
-                        (IsBluetoothListening
-                            ? $"；蓝牙 {BluetoothAddress} 频道 {BluetoothChannel}"
-                            : bluetoothError.Length > 0 ? $"；{bluetoothError}" : string.Empty));
+            Log?.Invoke(Loc.T(
+                $"正在监听 {port} 端口，配对码 {Pin}" +
+                (IsBluetoothListening
+                    ? $"；蓝牙 {BluetoothAddress} 频道 {BluetoothChannel}"
+                    : bluetoothError.Length > 0 ? $"；{bluetoothError}" : string.Empty),
+                $"Listening on port {port}, pairing code {Pin}" +
+                (IsBluetoothListening
+                    ? $"; Bluetooth {BluetoothAddress} channel {BluetoothChannel}"
+                    : bluetoothError.Length > 0 ? $"; {bluetoothError}" : string.Empty)));
             return true;
         }
         catch (Exception ex)
         {
-            error = $"监听 {port} 端口失败：{ex.Message}\r\n可能是端口被占用，或防火墙拦截。";
+            error = Loc.T($"监听 {port} 端口失败：{ex.Message}\r\n可能是端口被占用，或防火墙拦截。", $"Failed to listen on port {port}: {ex.Message}\r\nThe port may be in use, or blocked by the firewall.");
             _running = false;
             return false;
         }
@@ -135,7 +140,7 @@ public sealed class ClientEngine : IDisposable
         if (!listener.Start(0, out int channel, out error))
         {
             BluetoothError = error;
-            Log?.Invoke("蓝牙监听未开启：" + error + "。局域网连接不受影响。");
+            Log?.Invoke(Loc.T("蓝牙监听未开启：", "Bluetooth listening not enabled: ") + error + Loc.T("。局域网连接不受影响。", ". LAN connections are unaffected."));
             return;
         }
 
@@ -147,8 +152,11 @@ public sealed class ClientEngine : IDisposable
         _bthThread = new Thread(BluetoothAcceptLoop) { IsBackground = true, Name = "LinkMouse.AcceptBth" };
         _bthThread.Start();
 
-        Log?.Invoke($"已开启蓝牙监听：{BluetoothAddress}，频道 {channel}。" +
-                    "对方在主控端把连接方式切到「蓝牙」填这个地址；两台电脑要先在 Windows 设置里配对。");
+        Log?.Invoke(Loc.T(
+            $"已开启蓝牙监听：{BluetoothAddress}，频道 {channel}。" +
+            "对方在主控端把连接方式切到「蓝牙」填这个地址；两台电脑要先在 Windows 设置里配对。",
+            $"Bluetooth listening started: {BluetoothAddress}, channel {channel}. " +
+            "On the host, set the transport to \"Bluetooth\" and enter this address; pair both PCs in Windows Settings first."));
     }
 
     /// <summary>
@@ -225,7 +233,7 @@ public sealed class ClientEngine : IDisposable
         if (bthAccept != null && bthAccept.IsAlive && bthAccept.ManagedThreadId != Environment.CurrentManagedThreadId)
             bthAccept.Join(1500);
 
-        Log?.Invoke("已停止监听");
+        Log?.Invoke(Loc.T("已停止监听", "Stopped listening"));
         StateChanged?.Invoke();
     }
 
@@ -265,7 +273,7 @@ public sealed class ClientEngine : IDisposable
 
         foreach (var old in stale)
         {
-            Log?.Invoke($"「{session.PeerName}」重新连接，关闭旧会话");
+            Log?.Invoke(Loc.T($"「{session.PeerName}」重新连接，关闭旧会话", $"\"{session.PeerName}\" reconnected; closing the old session"));
             old.Stop();
         }
     }
@@ -295,7 +303,7 @@ public sealed class ClientEngine : IDisposable
             lock (_gate)
                 _sessions.Add(session);
 
-            Log?.Invoke($"收到来自 {session.Address} 的连接请求");
+            Log?.Invoke(Loc.T($"收到来自 {session.Address} 的连接请求", $"Connection request from {session.Address}"));
             StateChanged?.Invoke();
         }
     }
@@ -327,12 +335,12 @@ public sealed class ClientEngine : IDisposable
             lock (_gate)
                 _sessions.Add(session);
 
-            Log?.Invoke($"收到来自 {session.Address} 的蓝牙连接请求");
+            Log?.Invoke(Loc.T($"收到来自 {session.Address} 的蓝牙连接请求", $"Bluetooth connection request from {session.Address}"));
             StateChanged?.Invoke();
         }
 
         if (_running)
-            Log?.Invoke("蓝牙监听已停止，局域网监听不受影响");
+            Log?.Invoke(Loc.T("蓝牙监听已停止，局域网监听不受影响", "Bluetooth listening stopped; LAN listening is unaffected"));
     }
 }
 
@@ -374,7 +382,7 @@ public sealed class ClientSession : IDisposable
     /// <summary>这条会话走的是蓝牙。蓝牙带宽只有一两百 KB/s，大文件不走它。</summary>
     public bool IsBluetooth => Transport == Transport.Bluetooth;
 
-    public string PeerName { get; private set; } = "未知设备";
+    public string PeerName { get; private set; } = Loc.T("未知设备", "Unknown device");
     public string PeerId { get; private set; } = string.Empty;
     public SecureChannel? Channel => _channel;
     public bool IsAlive => _running;
@@ -439,7 +447,7 @@ public sealed class ClientSession : IDisposable
             {
                 if (IsBluetooth)
                 {
-                    _owner.Report("蓝牙连接不支持传输文件，已跳过（剪贴板文字仍会同步）");
+                    _owner.Report(Loc.T("蓝牙连接不支持传输文件，已跳过（剪贴板文字仍会同步）", "File transfer is not supported over Bluetooth; skipped (clipboard text still syncs)"));
                     return;
                 }
 
@@ -452,14 +460,14 @@ public sealed class ClientSession : IDisposable
                     }
                     catch (Exception ex)
                     {
-                        _owner.Report("文件发送失败：" + ex.Message);
+                        _owner.Report(Loc.T("文件发送失败：", "File send failed: ") + ex.Message);
                     }
                 });
             }
         }
         catch (Exception ex)
         {
-            _owner.Report("剪贴板发送失败：" + ex.Message);
+            _owner.Report(Loc.T("剪贴板发送失败：", "Clipboard send failed: ") + ex.Message);
         }
     }
 
@@ -486,7 +494,7 @@ public sealed class ClientSession : IDisposable
 
             if (result == null)
             {
-                _owner.Report($"配对失败：{error}");
+                _owner.Report(Loc.T($"配对失败：{error}", $"Pairing failed: {error}"));
                 Stop();
                 return;
             }
@@ -503,8 +511,11 @@ public sealed class ClientSession : IDisposable
             stream.ReadTimeout = Timeout.Infinite;
             _lastSeen = SteadyClock.Now;
 
-            _owner.Report($"「{PeerName}」已连接" + (IsBluetooth ? "（蓝牙）" : string.Empty) +
-                         (result.UsedPin ? "（已配对）" : "（已配对设备）"));
+            _owner.Report(Loc.T(
+                $"「{PeerName}」已连接" + (IsBluetooth ? "（蓝牙）" : string.Empty) +
+                (result.UsedPin ? "（已配对）" : "（已配对设备）"),
+                $"\"{PeerName}\" connected" + (IsBluetooth ? " (Bluetooth)" : string.Empty) +
+                (result.UsedPin ? " (paired)" : " (known device)")));
 
             _owner.OnSessionReady(this);
             _heartbeat = new System.Threading.Timer(_ => HeartbeatTick(), null, 1000, 1000);
@@ -534,10 +545,10 @@ public sealed class ClientSession : IDisposable
         }
         catch (Exception ex)
         {
-            _owner.Report("会话异常：" + ex.Message);
+            _owner.Report(Loc.T("会话异常：", "Session error: ") + ex.Message);
         }
 
-        _owner.Report($"「{PeerName}」已断开");
+        _owner.Report(Loc.T($"「{PeerName}」已断开", $"\"{PeerName}\" disconnected"));
         Stop();
     }
 
@@ -612,9 +623,11 @@ public sealed class ClientSession : IDisposable
 
         if (Interlocked.Increment(ref _injectFailures) == 1)
         {
-            _owner.Report(
+            _owner.Report(Loc.T(
                 $"输入注入被系统拒绝（错误 {Injector.LastError}）。" +
-                "如果前台窗口以管理员权限运行，请用管理员身份重启 LinkMouse。");
+                "如果前台窗口以管理员权限运行，请用管理员身份重启 LinkMouse。",
+                $"Input injection was rejected by Windows (error {Injector.LastError}). " +
+                "If the foreground window is running as administrator, restart LinkMouse as administrator."));
         }
     }
 

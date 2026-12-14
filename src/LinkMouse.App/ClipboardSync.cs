@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using LinkMouse.Core;
 using LinkMouse.Win32;
 
 namespace LinkMouse.App;
@@ -83,11 +84,11 @@ public sealed class ClipboardSync : IDisposable
             _lastFingerprint = Fingerprint(content);
 
             if (!ok)
-                Log?.Invoke("写入本机剪贴板失败（可能被其他程序占用）");
+                Log?.Invoke(Loc.T("写入本机剪贴板失败（可能被其他程序占用）", "Failed to write to the local clipboard (it may be in use by another program)"));
         }
         catch (Exception ex)
         {
-            Log?.Invoke("写入剪贴板异常：" + ex.Message);
+            Log?.Invoke(Loc.T("写入剪贴板异常：", "Clipboard write error: ") + ex.Message);
         }
     }
 

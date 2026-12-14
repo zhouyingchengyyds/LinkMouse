@@ -1,12 +1,21 @@
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
+using LinkMouse.Core;
 
 namespace LinkMouse.App;
 
 public sealed record LocalAddress(string Address, string Adapter, string Kind, bool HasGateway)
 {
-    public override string ToString() => $"{Address} · {Kind}";
+    public override string ToString() => $"{Address} · {Loc.T(Kind, Kind switch
+    {
+        "蓝牙" => "Bluetooth",
+        "虚拟网卡" => "Virtual adapter",
+        "本机" => "This PC",
+        "以太网" => "Ethernet",
+        "其他" => "Other",
+        _ => Kind,
+    })}";
 }
 
 /// <summary>本机 IPv4 地址，按“更可能是局域网地址”的顺序排好。</summary>

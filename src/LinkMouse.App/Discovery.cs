@@ -99,7 +99,7 @@ public sealed class DiscoveryResponder : IDisposable
         }
         catch (Exception ex)
         {
-            error = "无法监听发现端口：" + ex.Message;
+            error = Loc.T("无法监听发现端口：", "Cannot listen on discovery port: ") + ex.Message;
             return false;
         }
     }

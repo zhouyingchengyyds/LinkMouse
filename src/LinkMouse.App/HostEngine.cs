@@ -303,7 +303,7 @@ public sealed class HostEngine : IDisposable
 
         if (normalized == null)
         {
-            error = $"蓝牙地址格式不对：{address}。应该形如 AA:BB:CC:DD:EE:FF，在对方「被控端」界面上能看到。";
+            error = Loc.T($"蓝牙地址格式不对：{address}。应该形如 AA:BB:CC:DD:EE:FF，在对方「被控端」界面上能看到。", $"Invalid Bluetooth address: {address}. Expected format AA:BB:CC:DD:EE:FF (shown on the other PC's Controlled screen).");
             return null;
         }
 
@@ -376,7 +376,7 @@ public sealed class HostEngine : IDisposable
         }
 
         if (peer != null)
-            Disconnect(peer, "已移除");
+            Disconnect(peer, Loc.T("已移除", "removed"));
 
         PeersChanged?.Invoke();
         StateChanged?.Invoke();
@@ -393,9 +393,9 @@ public sealed class HostEngine : IDisposable
         }
     }
 
-    public void Disconnect(PeerLink peer, string reason = "已断开")
+    public void Disconnect(PeerLink peer, string? reason = null)
     {
-        DropPeer(peer, reason);
+        DropPeer(peer, reason ?? Loc.T("已断开", "disconnected"));
     }
 
     public void SetSide(PeerLink peer, Side side)
@@ -533,7 +533,7 @@ public sealed class HostEngine : IDisposable
 
         ScreenInfo.SetCursorPosition(returnX, returnY);
 
-        Log?.Invoke("鼠标回到本机");
+        Log?.Invoke(Loc.T("鼠标回到本机", "Mouse returned to this PC"));
         StateChanged?.Invoke();
     }
 
@@ -560,7 +560,7 @@ public sealed class HostEngine : IDisposable
             byte[] payload = Payloads.Text(content.Text);
             if (payload.Length > 512 * 1024)
             {
-                Log?.Invoke("剪贴板文本超过 512KB，未同步");
+                Log?.Invoke(Loc.T("剪贴板文本超过 512KB，未同步", "Clipboard text exceeds 512 KB and was not synced"));
                 return;
             }
 
@@ -575,7 +575,7 @@ public sealed class HostEngine : IDisposable
             // 蓝牙只有一两百 KB/s，传个大文件要几十分钟，期间还会把键鼠帧挤在后面——直接不给传
             if (targets.Any(p => p.IsBluetooth))
             {
-                Log?.Invoke("蓝牙连接不支持传输文件，已跳过（剪贴板文字仍会同步）");
+                Log?.Invoke(Loc.T("蓝牙连接不支持传输文件，已跳过（剪贴板文字仍会同步）", "File transfer is not supported over Bluetooth; skipped (clipboard text still syncs)"));
                 targets = targets.Where(p => !p.IsBluetooth).ToList();
 
                 if (targets.Count == 0)
@@ -596,7 +596,7 @@ public sealed class HostEngine : IDisposable
                     }
                     catch (Exception ex)
                     {
-                        DropPeer(peer, "文件传输失败：" + ex.Message);
+                        DropPeer(peer, Loc.T("文件传输失败：", "File transfer failed: ") + ex.Message);
                     }
                 }
             });
@@ -677,7 +677,7 @@ public sealed class HostEngine : IDisposable
         if (target != null)
             SendTo(target);
         else
-            Log?.Invoke("还没有连接设备，按 Ctrl+Alt+Space 无效");
+            Log?.Invoke(Loc.T("还没有连接设备，按 Ctrl+Alt+Space 无效", "No device is connected; Ctrl+Alt+Space has no effect"));
     }
 
     private void PumpLoop()
@@ -694,7 +694,7 @@ public sealed class HostEngine : IDisposable
                 }
                 catch (Exception ex)
                 {
-                    Log?.Invoke("处理输入失败：" + ex.Message);
+                    Log?.Invoke(Loc.T("处理输入失败：", "Input handling failed: ") + ex.Message);
                 }
             }
 
@@ -917,7 +917,7 @@ public sealed class HostEngine : IDisposable
 
         FlushPointer(true);
 
-        Log?.Invoke($"鼠标进入「{peer.Name}」");
+        Log?.Invoke(Loc.T($"鼠标进入「{peer.Name}」", $"Mouse entered \"{peer.Name}\""));
         StateChanged?.Invoke();
     }
 
@@ -1108,7 +1108,7 @@ public sealed class HostEngine : IDisposable
             // 用不计睡眠的时钟：合盖/休眠醒来不会把睡眠时间误判成心跳丢失
             if (SteadyClock.Now - peer.LastSeen > HeartbeatTimeoutMs)
             {
-                DropPeer(peer, "心跳超时");
+                DropPeer(peer, Loc.T("心跳超时", "heartbeat timeout"));
                 continue;
             }
 
@@ -1152,7 +1152,7 @@ public sealed class HostEngine : IDisposable
         finally
         {
             receiver.Dispose();
-            DropPeer(peer, "连接已断开");
+            DropPeer(peer, Loc.T("连接已断开", "connection closed"));
         }
     }
 
@@ -1199,7 +1199,9 @@ public sealed class HostEngine : IDisposable
                 entry.NextAttempt = SteadyClock.Now + 1500;
         }
 
-        Log?.Invoke($"「{peer.Name}」{reason}" + (willReconnect ? "，将自动重连" : string.Empty));
+        Log?.Invoke(Loc.T(
+            $"「{peer.Name}」{reason}" + (willReconnect ? "，将自动重连" : string.Empty),
+            $"\"{peer.Name}\" {reason}" + (willReconnect ? ", will reconnect automatically" : string.Empty)));
         PeersChanged?.Invoke();
         StateChanged?.Invoke();
     }
@@ -1226,7 +1228,7 @@ public sealed class HostEngine : IDisposable
         // 同一地址正在连（用户点了连接 / 后台正在重试）就不重复发起
         if (!_connecting.TryAdd(key, 0))
         {
-            error = "正在连接中";
+            error = Loc.T("正在连接中", "Already connecting");
             return null;
         }
 
@@ -1264,14 +1266,14 @@ public sealed class HostEngine : IDisposable
                     if (!tcp.ConnectAsync(address, target.Port).Wait(6000))
                     {
                         tcp.Dispose();
-                        error = $"连接 {address}:{target.Port} 超时，检查 IP、防火墙和对方是否已开始监听";
+                        error = Loc.T($"连接 {address}:{target.Port} 超时，检查 IP、防火墙和对方是否已开始监听", $"Timed out connecting to {address}:{target.Port}. Check the IP, firewall, and whether the other PC has started listening.");
                         return null;
                     }
                 }
                 catch (Exception ex)
                 {
                     tcp.Dispose();
-                    error = "连接失败：" + Inner(ex).Message;
+                    error = Loc.T("连接失败：", "Connection failed: ") + Inner(ex).Message;
                     return null;
                 }
 
@@ -1299,10 +1301,10 @@ public sealed class HostEngine : IDisposable
                 {
                     link.Dispose();
 
-                    if (error.Contains("已取消配对", StringComparison.Ordinal))
+                    if (error.Contains(Loc.T("已取消配对", "Pairing cancelled"), StringComparison.Ordinal))
                     {
                         needsPairing = true;
-                        error = $"需要重新配对：请在对方电脑上查看配对码，再点「连接」";
+                        error = Loc.T($"需要重新配对：请在对方电脑上查看配对码，再点「连接」", "Pairing required again: check the pairing code on the other PC, then click \"Connect\".");
                     }
 
                     return null;
@@ -1360,9 +1362,13 @@ public sealed class HostEngine : IDisposable
                 peer.Reader = new Thread(() => ReadLoop(peer)) { IsBackground = true, Name = "LinkMouse.Peer" };
                 peer.Reader.Start();
 
-                Log?.Invoke($"已连接「{peer.Name}」 {result.Peer.Desktop}" +
-                            (peer.IsBluetooth ? $"（蓝牙 {address} 频道 {target.Port}）" : string.Empty) +
-                            (result.UsedPin ? "，已完成配对" : "，已配对设备直接进入"));
+                Log?.Invoke(Loc.T(
+                    $"已连接「{peer.Name}」 {result.Peer.Desktop}" +
+                    (peer.IsBluetooth ? $"（蓝牙 {address} 频道 {target.Port}）" : string.Empty) +
+                    (result.UsedPin ? "，已完成配对" : "，已配对设备直接进入"),
+                    $"Connected to \"{peer.Name}\" {result.Peer.Desktop}" +
+                    (peer.IsBluetooth ? $" (Bluetooth {address} channel {target.Port})" : string.Empty) +
+                    (result.UsedPin ? ", paired" : ", known device")));
                 PeersChanged?.Invoke();
                 StateChanged?.Invoke();
                 return peer;
@@ -1370,7 +1376,7 @@ public sealed class HostEngine : IDisposable
             catch (Exception ex)
             {
                 link.Dispose();
-                error = "连接异常：" + Inner(ex).Message;
+                error = Loc.T("连接异常：", "Connection error: ") + Inner(ex).Message;
                 return null;
             }
         }
@@ -1428,7 +1434,7 @@ public sealed class HostEngine : IDisposable
                 }
                 catch (Exception ex)
                 {
-                    Log?.Invoke("自动重连出错：" + ex.Message);
+                    Log?.Invoke(Loc.T("自动重连出错：", "Auto-reconnect error: ") + ex.Message);
                     entry.NextAttempt = SteadyClock.Now + BackoffSeconds[^1] * 1000L;
                 }
             }
@@ -1443,14 +1449,14 @@ public sealed class HostEngine : IDisposable
         if (!entry.Announced)
         {
             entry.Announced = true;
-            Log?.Invoke($"「{label}」未连接，正在自动重连…");
+            Log?.Invoke(Loc.T($"「{label}」未连接，正在自动重连…", $"\"{label}\" is not connected; reconnecting automatically…"));
         }
 
         var peer = ConnectCore(target, _ => null, true, out string error, out bool needsPairing);
 
         if (peer != null)
         {
-            Log?.Invoke($"「{peer.Name}」已自动重新连接，不需要重新输入 IP 和配对码");
+            Log?.Invoke(Loc.T($"「{peer.Name}」已自动重新连接，不需要重新输入 IP 和配对码", $"\"{peer.Name}\" reconnected automatically; no need to re-enter IP or pairing code"));
             return;
         }
 
@@ -1461,7 +1467,7 @@ public sealed class HostEngine : IDisposable
             if (!entry.NeedsPairing)
             {
                 entry.NeedsPairing = true;
-                Log?.Invoke($"「{label}」需要重新配对（对方可能清过配对记录）。点设备行的「连接」并输入配对码一次即可。");
+                Log?.Invoke(Loc.T($"「{label}」需要重新配对（对方可能清过配对记录）。点设备行的「连接」并输入配对码一次即可。", $"\"{label}\" needs pairing again (the other PC may have cleared its pairings). Click \"Connect\" on its row and enter the pairing code once."));
                 PeersChanged?.Invoke();
             }
 
@@ -1487,7 +1493,7 @@ public sealed class HostEngine : IDisposable
 
             if (found != null && !SameAddress(found.Address, target.Address))
             {
-                Log?.Invoke($"「{label}」的地址变成了 {found.Address}，改用新地址连接");
+                Log?.Invoke(Loc.T($"「{label}」的地址变成了 {found.Address}，改用新地址连接", $"\"{label}\" moved to {found.Address}; connecting with the new address"));
                 string oldAddress = target.Address;
                 target = target with { Address = found.Address, Port = found.Port };
                 entry.Target = target;
@@ -1498,7 +1504,7 @@ public sealed class HostEngine : IDisposable
 
                 if (peer != null)
                 {
-                    Log?.Invoke($"「{peer.Name}」已自动重新连接（新地址 {target.Address}）");
+                    Log?.Invoke(Loc.T($"「{peer.Name}」已自动重新连接（新地址 {target.Address}）", $"\"{peer.Name}\" reconnected automatically (new address {target.Address})"));
                     return;
                 }
 
@@ -1564,7 +1570,7 @@ public sealed class HostEngine : IDisposable
     private void SendOrDrop(PeerLink peer, MessageType type, ReadOnlySpan<byte> payload)
     {
         if (!TrySend(peer, type, payload))
-            DropPeer(peer, "发送失败");
+            DropPeer(peer, Loc.T("发送失败", "send failed"));
     }
 
     private static byte[] PointerPayload(int x, int y)

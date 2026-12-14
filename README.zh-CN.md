@@ -13,7 +13,7 @@
 [![License](https://img.shields.io/github/license/zhouyingchengyyds/LinkMouse?color=green)](LICENSE)
 [![Build](https://github.com/zhouyingchengyyds/LinkMouse/actions/workflows/build.yml/badge.svg)](https://github.com/zhouyingchengyyds/LinkMouse/actions/workflows/build.yml)
 
-[English](README.md) · [使用说明](docs/user-guide.zh-CN.md) · [设计方案](docs/design.zh-CN.md)
+[English](README.md) · [使用说明](docs/user-guide.zh-CN.md) · [设计方案](docs/design.zh-CN.md) · [English docs](docs/user-guide.md)
 
 <img src="docs/ui-ip-host.png" width="640" alt="LinkMouse 主界面">
 
@@ -50,6 +50,7 @@ LinkMouse 是一个**软件 KVM**：不传屏幕画面，只传键鼠事件。
 | **管理员窗口** | 清单 `highestAvailable`，管理员账户下自动提权，可以操作应用商店、任务管理器这类 UIPI 保护的窗口 |
 | **开机自启** | 走任务计划程序，登录后**静默**以最高权限启动到托盘，不弹 UAC、电池供电也不被掐 |
 | **内置自检** | `--selftest` 跑 19 项环境与协议检查，从钩子安装到加密通道往返、并发发送、断线重连 |
+| **中英双语界面** | 中文系统显示中文，其他系统显示英文；可用 `--lang zh\|en` 或环境变量 `LINKMOUSE_LANG` 强制指定 |
 | **干净卸载** | 不装服务、不装驱动、不写注册表启动项；托盘一键卸载，清掉配置和任务计划 |
 
 ---
@@ -65,7 +66,7 @@ LinkMouse 是一个**软件 KVM**：不传屏幕画面，只传键鼠事件。
 5. 插着键鼠的那台选「主控端 · 操作」→ 填 IP（或点「扫描」）→「连接」→ 输入配对码
 6. 把鼠标推过屏幕边缘，开始用
 
-配对只需一次。详细的图文步骤、蓝牙连接、排错表见 **[使用说明](docs/user-guide.zh-CN.md)**。
+配对只需一次。界面语言跟随系统（中文系统显示中文，其他系统显示英文），可用 `LinkMouse.exe --lang zh` / `--lang en` 或环境变量 `LINKMOUSE_LANG` 覆盖。详细的图文步骤、蓝牙连接、排错表见 **[使用说明](docs/user-guide.zh-CN.md)**（[English](docs/user-guide.md)）。
 
 ### 2. 从源码构建
 
@@ -124,7 +125,7 @@ flowchart LR
 - **绝对坐标注入**不受「提高指针精确度」加速曲线影响，不会漂移。
 - **指针事件走「最新值覆盖」**，网络抖动时丢的是中间帧而不是越积越多的队列；按键事件走独立可靠队列。
 
-完整设计（坐标与 DPI、故障安全、风险对策、里程碑）见 **[docs/design.zh-CN.md](docs/design.zh-CN.md)**。
+完整设计（坐标与 DPI、故障安全、风险对策、里程碑）见 **[docs/design.zh-CN.md](docs/design.zh-CN.md)**（[English](docs/design.md)）。
 
 ---
 
@@ -202,9 +203,9 @@ LinkMouse.exe --selftest
 
 | 文档 | 内容 |
 |---|---|
-| [使用说明](docs/user-guide.zh-CN.md) | 图文步骤、蓝牙连接、快捷键、限制、完整排错表 |
-| [设计方案](docs/design.zh-CN.md) | 技术选型、架构、坐标与 DPI、故障安全、协议草案、风险对策 |
-| [蓝牙接入评估](docs/bluetooth-evaluation.zh-CN.md) | 蓝牙 PAN / RFCOMM / BLE 三条路的代价对比与改造路径 |
+| [使用说明](docs/user-guide.zh-CN.md) · [English](docs/user-guide.md) | 图文步骤、蓝牙连接、快捷键、限制、完整排错表 |
+| [设计方案](docs/design.zh-CN.md) · [English](docs/design.md) | 技术选型、架构、坐标与 DPI、故障安全、协议草案、风险对策 |
+| [蓝牙接入评估](docs/bluetooth-evaluation.zh-CN.md) · [English](docs/bluetooth-evaluation.md) | 蓝牙 PAN / RFCOMM / BLE 三条路的代价对比与改造路径 |
 
 ---
 

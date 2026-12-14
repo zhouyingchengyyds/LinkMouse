@@ -74,7 +74,7 @@ public sealed class InputHooks : IDisposable
         {
             error = _installError != 0
                 ? new Win32Exception(_installError).Message
-                : "安装全局键鼠钩子失败";
+                : Loc.T("安装全局键鼠钩子失败", "Failed to install global keyboard/mouse hooks");
             Stop();
             return false;
         }

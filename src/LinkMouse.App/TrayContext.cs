@@ -1,4 +1,5 @@
 using System.Drawing;
+using LinkMouse.Core;
 
 namespace LinkMouse.App;
 
@@ -17,11 +18,11 @@ public sealed class TrayContext : ApplicationContext
         var menu = new ContextMenuStrip();
         menu.Font = new Font("Microsoft YaHei UI", 9F);
 
-        var openItem = new ToolStripMenuItem("打开窗口");
+        var openItem = new ToolStripMenuItem(Loc.T("打开窗口", "Open window"));
         openItem.Click += (_, _) => ShowForm();
         menu.Items.Add(openItem);
 
-        _toggleItem = new ToolStripMenuItem("切换控制权");
+        _toggleItem = new ToolStripMenuItem(Loc.T("切换控制权", "Switch control"));
         _toggleItem.Click += (_, _) =>
         {
             ShowForm();
@@ -30,20 +31,20 @@ public sealed class TrayContext : ApplicationContext
         menu.Items.Add(_toggleItem);
 
         // 不依赖 IsRemote、也不弹窗抢焦点：状态万一不一致导致键盘卡死时，这是可靠的逃生口。
-        var forceLocalItem = new ToolStripMenuItem("强制收回控制权（键盘卡死时用）");
+        var forceLocalItem = new ToolStripMenuItem(Loc.T("强制收回控制权（键盘卡死时用）", "Force return control (if the keyboard is stuck)"));
         forceLocalItem.Click += (_, _) => _form.ForceReturnLocal();
         menu.Items.Add(forceLocalItem);
 
-        _clipboardItem = new ToolStripMenuItem("同步剪贴板") { CheckOnClick = true };
+        _clipboardItem = new ToolStripMenuItem(Loc.T("同步剪贴板", "Sync clipboard")) { CheckOnClick = true };
         _clipboardItem.Click += (_, _) => _form.SetClipboardSync(_clipboardItem.Checked);
         menu.Items.Add(_clipboardItem);
 
         menu.Items.Add(new ToolStripSeparator());
 
-        var clearItem = new ToolStripMenuItem("清除配对记录");
+        var clearItem = new ToolStripMenuItem(Loc.T("清除配对记录", "Clear pairings"));
         clearItem.Click += (_, _) =>
         {
-            if (MessageBox.Show("清除后，下次连接需要重新输入配对码。继续？", "LinkMouse",
+            if (MessageBox.Show(Loc.T("清除后，下次连接需要重新输入配对码。继续？", "After clearing, the pairing code will be required again on the next connection. Continue?"), "LinkMouse",
                     MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
                 _form.ClearPairings();
@@ -51,7 +52,7 @@ public sealed class TrayContext : ApplicationContext
         };
         menu.Items.Add(clearItem);
 
-        var uninstallItem = new ToolStripMenuItem("卸载 LinkMouse…");
+        var uninstallItem = new ToolStripMenuItem(Loc.T("卸载 LinkMouse…", "Uninstall LinkMouse…"));
         uninstallItem.Click += (_, _) =>
         {
             ShowForm();
@@ -61,7 +62,7 @@ public sealed class TrayContext : ApplicationContext
 
         menu.Items.Add(new ToolStripSeparator());
 
-        var exitItem = new ToolStripMenuItem("退出");
+        var exitItem = new ToolStripMenuItem(Loc.T("退出", "Exit"));
         exitItem.Click += (_, _) => Exit();
         menu.Items.Add(exitItem);
 
@@ -74,7 +75,7 @@ public sealed class TrayContext : ApplicationContext
         _tray = new NotifyIcon
         {
             Icon = AppIcon.Create(),
-            Text = "LinkMouse 跨屏键鼠",
+            Text = Loc.T("LinkMouse 跨屏键鼠", "LinkMouse — Keyboard & Mouse Sharing"),
             Visible = true,
             ContextMenuStrip = menu,
         };

@@ -169,8 +169,11 @@ public static class StartupHelper
         }
 
         WriteRunKey($"\"{CurrentExe}\" --minimized");
-        return $"开机自启已改用注册表启动项（计划任务创建失败：{error}）。" +
-               "这种方式下每次登录会弹 UAC 确认，点「是」后才会以管理员权限启动。";
+        return Loc.T(
+            $"开机自启已改用注册表启动项（计划任务创建失败：{error}）。" +
+            "这种方式下每次登录会弹 UAC 确认，点「是」后才会以管理员权限启动。",
+            $"Autostart fell back to the registry Run key (task creation failed: {error}). " +
+            "Windows will ask for UAC confirmation at every logon; click Yes to start as administrator.");
     }
 
     /// <summary>
@@ -202,7 +205,8 @@ public static class StartupHelper
                 return null;
 
             string? note = Set(true);
-            return note ?? "开机自启已迁移到任务计划程序：登录后以管理员权限静默启动，不再弹 UAC。";
+            return note ?? Loc.T("开机自启已迁移到任务计划程序：登录后以管理员权限静默启动，不再弹 UAC。",
+                "Autostart migrated to Task Scheduler: it starts silently as administrator after logon, with no UAC prompt.");
         }
 
         if (taskExe == null && runExe == null)
@@ -211,9 +215,11 @@ public static class StartupHelper
         string other = taskExe ?? runExe!;
 
         if (File.Exists(other))
-            return $"开机自启当前指向另一份程序：{other}。要改用当前位置，取消再勾选一次「开机自启」。";
+            return Loc.T($"开机自启当前指向另一份程序：{other}。要改用当前位置，取消再勾选一次「开机自启」。",
+                $"Autostart currently points to another copy: {other}. To switch to this copy, uncheck and check \"Launch at startup\" again.");
 
-        return Set(true) ?? $"检测到程序位置变化，开机自启已更新为：{current}";
+        return Set(true) ?? Loc.T($"检测到程序位置变化，开机自启已更新为：{current}",
+            $"Program location changed; autostart updated to: {current}");
     }
 
     private static string? ReadRunKey()
@@ -334,8 +340,9 @@ internal static class TaskStartup
             dynamic service = Connect();
             dynamic task = service.NewTask(0);
 
-            task.RegistrationInfo.Description =
-                "LinkMouse 开机自启：登录后以管理员权限静默启动（程序需要管理员权限才能操作提权窗口）";
+            task.RegistrationInfo.Description = Loc.T(
+                "LinkMouse 开机自启：登录后以管理员权限静默启动（程序需要管理员权限才能操作提权窗口）",
+                "LinkMouse autostart: start silently as administrator at logon (administrator rights are needed to drive elevated windows)");
 
             task.Principal.UserId = sid;
             task.Principal.LogonType = TaskLogonInteractiveToken;
@@ -387,7 +394,7 @@ internal static class TaskStartup
     private static dynamic Connect()
     {
         Type? type = Type.GetTypeFromProgID("Schedule.Service")
-                     ?? throw new InvalidOperationException("系统里没有任务计划程序（Task Scheduler）");
+                     ?? throw new InvalidOperationException(Loc.T("系统里没有任务计划程序（Task Scheduler）", "Task Scheduler is not available on this system"));
 
         dynamic service = Activator.CreateInstance(type)!;
         service.Connect();
@@ -400,9 +407,9 @@ internal static class TaskStartup
         {
             return com.ErrorCode switch
             {
-                unchecked((int)0x80070005) => "拒绝访问（需要管理员权限）",
-                unchecked((int)0x80070002) => "任务不存在",
-                _ => $"错误 0x{com.ErrorCode:X8}",
+                unchecked((int)0x80070005) => Loc.T("拒绝访问（需要管理员权限）", "Access denied (administrator rights required)"),
+                unchecked((int)0x80070002) => Loc.T("任务不存在", "Task does not exist"),
+                _ => Loc.T($"错误 0x{com.ErrorCode:X8}", $"Error 0x{com.ErrorCode:X8}"),
             };
         }
 

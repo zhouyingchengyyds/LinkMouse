@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using LinkMouse.Core;
 using LinkMouse.Win32;
 
 namespace LinkMouse.App;
@@ -10,6 +11,8 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
+        Loc.ApplyArgs(args);
+
         if (args.Any(a => a.Equals("--selftest", StringComparison.OrdinalIgnoreCase)))
         {
             Environment.ExitCode = SelfTest.Run();
@@ -31,7 +34,7 @@ internal static class Program
         using var mutex = new Mutex(true, MutexName, out bool createdNew);
         if (!createdNew)
         {
-            MessageBox.Show("LinkMouse 已经在运行了，请看任务栏托盘图标。", "LinkMouse",
+            MessageBox.Show(Loc.T("LinkMouse 已经在运行了，请看任务栏托盘图标。", "LinkMouse is already running. Look for its icon in the taskbar tray."), "LinkMouse",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
@@ -51,7 +54,7 @@ internal static class Program
     {
         try
         {
-            MessageBox.Show(ex?.ToString() ?? "未知错误", "LinkMouse 出错",
+            MessageBox.Show(ex?.ToString() ?? Loc.T("未知错误", "Unknown error"), Loc.T("LinkMouse 出错", "LinkMouse Error"),
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
         catch

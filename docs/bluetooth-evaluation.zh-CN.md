@@ -1,5 +1,7 @@
 # 蓝牙接入可行性评估
 
+> English: [Bluetooth Feasibility Evaluation](bluetooth-evaluation.md)
+
 > 评估对象：LinkMouse 0.2.6（净 8.0-windows / WinForms）
 > 目标：让两台电脑通过蓝牙（不用局域网、不用路由器、不用插线）共享一套键鼠
 > 本文只做评估，不含代码改动

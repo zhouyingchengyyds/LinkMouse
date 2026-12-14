@@ -36,7 +36,7 @@ public static class FileTransfer
 
             if (info.Length > MaxFileSize)
             {
-                log($"{info.Name} 超过 256MB，已跳过");
+                log(Loc.T($"{info.Name} 超过 256MB，已跳过", $"{info.Name} exceeds 256 MB; skipped"));
                 continue;
             }
 
@@ -52,7 +52,7 @@ public static class FileTransfer
             }
 
             channel.Send(MessageType.FileEnd, BitConverter.GetBytes(i));
-            log($"已发送 {info.Name}");
+            log(Loc.T($"已发送 {info.Name}", $"Sent {info.Name}"));
         }
     }
 }
@@ -124,7 +124,7 @@ public sealed class FileReceiver : IDisposable
             }
             catch (Exception ex)
             {
-                Log?.Invoke("写入文件失败：" + ex.Message);
+                Log?.Invoke(Loc.T("写入文件失败：", "Failed to write file: ") + ex.Message);
                 CloseStream();
             }
         }

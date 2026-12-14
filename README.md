@@ -13,7 +13,7 @@ Push the cursor past the edge of the screen and it lands on the next machine —
 [![License](https://img.shields.io/github/license/zhouyingchengyyds/LinkMouse?color=green)](LICENSE)
 [![Build](https://github.com/zhouyingchengyyds/LinkMouse/actions/workflows/build.yml/badge.svg)](https://github.com/zhouyingchengyyds/LinkMouse/actions/workflows/build.yml)
 
-[中文](README.zh-CN.md) · [User guide (CN)](docs/user-guide.zh-CN.md) · [Design notes (CN)](docs/design.zh-CN.md)
+[中文](README.zh-CN.md) · [User guide](docs/user-guide.md) · [Design notes](docs/design.md) · [Bluetooth evaluation](docs/bluetooth-evaluation.md)
 
 <img src="docs/ui-ip-host.png" width="640" alt="LinkMouse UI">
 
@@ -46,10 +46,11 @@ It is not in the same category as remote desktop. RDP / VNC / ToDesk stream your
 | **Pairing & encryption** | ECDH (P-256) with a 6-digit PIN, then AES-256-GCM on every frame with an incrementing nonce to stop replay |
 | **Fail-safe** | Three lost heartbeats, the peer quitting or an unplugged cable hands control back within a second and releases held keys — you never get stranded on the remote |
 | **Auto-reconnect** | Known devices stay in the list and reattach on their own; paired devices skip the PIN; a changed IP is still found by machine identity |
-| **Bluetooth direct** | No LAN at all? The whole encrypted channel is reused, with TCP swapped for Bluetooth RFCOMM ([evaluation](docs/bluetooth-evaluation.zh-CN.md)) |
+| **Bluetooth direct** | No LAN at all? The whole encrypted channel is reused, with TCP swapped for Bluetooth RFCOMM ([evaluation](docs/bluetooth-evaluation.md)) |
 | **Elevated windows work** | `highestAvailable` manifest: under an admin account it elevates itself, so Store apps, Task Manager and other UIPI-protected windows accept input |
 | **Silent autostart** | A scheduled task at highest privilege starts it to the tray after login — no UAC prompt, and it isn't throttled on battery |
 | **Built-in self-test** | `--selftest` runs 19 environment and protocol checks, from hook installation to an encrypted round trip, concurrent sends and reconnect |
+| **Bilingual UI** | Chinese on Chinese Windows, English everywhere else; override with `--lang zh\|en` or `LINKMOUSE_LANG` |
 | **Clean uninstall** | No service, no driver, no registry Run key; one click in the tray removes the config and the scheduled task |
 
 ---
@@ -58,16 +59,16 @@ It is not in the same category as remote desktop. RDP / VNC / ToDesk stream your
 
 ### 1. Portable, no install
 
-> The app UI is currently Chinese only. The steps below give each button in English with its Chinese label in parentheses.
-
 1. Grab `LinkMouse.exe` from [Releases](https://github.com/zhouyingchengyyds/LinkMouse/releases) and put a copy on both machines
 2. Run it and click **Yes** on the UAC prompt (admin rights are needed to drive admin windows)
 3. On first run, allow it through the firewall for **private networks**
-4. On the machine to be controlled: **Controlled · receive（被控端 · 接收）** → **Start listening（开始监听）**, then note the **IP** and the **6-digit code**
-5. On the machine with the keyboard: **Host · control（主控端 · 操作）** → enter the IP (or hit **Scan（扫描）**) → **Connect（连接）** → type the code
+4. On the machine to be controlled: **Controlled · Receive** → **Start listening**, then note the **IP** and the **6-digit code**
+5. On the machine with the keyboard: **Host · Control** → enter the IP (or hit **Scan**) → **Connect** → type the code
 6. Push the cursor past the screen edge
 
-Pairing is one-time. Full step-by-step with screenshots, Bluetooth setup and the troubleshooting table is in the **[user guide (CN)](docs/user-guide.zh-CN.md)**.
+The UI is Chinese on Chinese Windows and English elsewhere; force either with `LinkMouse.exe --lang zh` / `--lang en` (or the `LINKMOUSE_LANG` environment variable).
+
+Pairing is one-time. Full step-by-step with screenshots, Bluetooth setup and the troubleshooting table is in the **[user guide](docs/user-guide.md)** ([中文](docs/user-guide.zh-CN.md)).
 
 ### 2. Build from source
 
@@ -126,7 +127,7 @@ The parts that actually decide whether this works — each one learned the hard 
 - **Absolute coordinate injection** is immune to "Enhance pointer precision" acceleration, so nothing drifts.
 - **Pointer events are latest-value-wins** — under network jitter you drop intermediate frames instead of building a backlog; key events get their own reliable queue.
 
-Design rationale, DPI handling, fail-safe design, risks and milestones: **[docs/design.zh-CN.md](docs/design.zh-CN.md)** (Chinese).
+Design rationale, DPI handling, fail-safe design, risks and milestones: **[docs/design.md](docs/design.md)** ([中文](docs/design.zh-CN.md)).
 
 ---
 
@@ -204,9 +205,9 @@ It writes `selftest.log` next to the executable. The 19 checks cover: process bi
 
 | Document | Contents |
 |---|---|
-| [User guide (CN)](docs/user-guide.zh-CN.md) | Step-by-step setup, Bluetooth, shortcuts, limitations, full troubleshooting table |
-| [Design notes (CN)](docs/design.zh-CN.md) | Technology choices, architecture, coordinates and DPI, fail-safe design, protocol draft, risks |
-| [Bluetooth evaluation (CN)](docs/bluetooth-evaluation.zh-CN.md) | Cost comparison of Bluetooth PAN / RFCOMM / BLE and the path taken |
+| [User guide](docs/user-guide.md) · [中文](docs/user-guide.zh-CN.md) | Step-by-step setup, Bluetooth, shortcuts, limitations, full troubleshooting table |
+| [Design notes](docs/design.md) · [中文](docs/design.zh-CN.md) | Technology choices, architecture, coordinates and DPI, fail-safe design, protocol draft, risks |
+| [Bluetooth evaluation](docs/bluetooth-evaluation.md) · [中文](docs/bluetooth-evaluation.zh-CN.md) | Cost comparison of Bluetooth PAN / RFCOMM / BLE and the path taken |
 
 ---
 

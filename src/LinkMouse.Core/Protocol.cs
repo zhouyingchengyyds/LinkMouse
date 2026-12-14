@@ -94,7 +94,7 @@ public static class Frames
 
         int length = BinaryPrimitives.ReadInt32LittleEndian(header);
         if (length < 1 || length > MaxPayload)
-            throw new InvalidDataException($"非法帧长度 {length}");
+            throw new InvalidDataException(Loc.T($"非法帧长度 {length}", $"Invalid frame length {length}"));
 
         type = (MessageType)header[4];
         payload = new byte[length - 1];

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text;
+using LinkMouse.Core;
 
 namespace LinkMouse.App;
 
@@ -87,7 +88,7 @@ public static class Uninstaller
 
             if (!ScheduleFileRemoval(dummy, out string error))
             {
-                lines.Add("[FAIL] 启动清理脚本：" + error);
+                lines.Add(Loc.T("[FAIL] 启动清理脚本：", "[FAIL] Start cleanup script: ") + error);
                 failures++;
             }
             else
@@ -98,9 +99,9 @@ public static class Uninstaller
                 bool dirGone = !Directory.Exists(directory);
                 bool scriptGone = !File.Exists(script);
 
-                lines.Add($"[{(fileGone ? "PASS" : "FAIL")}] 删除 exe");
-                lines.Add($"[{(dirGone ? "PASS" : "FAIL")}] 删除空目录");
-                lines.Add($"[{(scriptGone ? "PASS" : "FAIL")}] 脚本自删除");
+                lines.Add(Loc.T($"[{(fileGone ? "PASS" : "FAIL")}] 删除 exe", $"[{(fileGone ? "PASS" : "FAIL")}] Delete exe"));
+                lines.Add(Loc.T($"[{(dirGone ? "PASS" : "FAIL")}] 删除空目录", $"[{(dirGone ? "PASS" : "FAIL")}] Delete empty folder"));
+                lines.Add(Loc.T($"[{(scriptGone ? "PASS" : "FAIL")}] 脚本自删除", $"[{(scriptGone ? "PASS" : "FAIL")}] Script self-delete"));
 
                 if (!fileGone || !dirGone || !scriptGone)
                     failures++;
@@ -108,7 +109,7 @@ public static class Uninstaller
         }
         catch (Exception ex)
         {
-            lines.Add("[FAIL] 异常：" + ex.Message);
+            lines.Add(Loc.T("[FAIL] 异常：", "[FAIL] Exception: ") + ex.Message);
             failures++;
         }
         finally
@@ -125,7 +126,7 @@ public static class Uninstaller
         }
 
         string report = string.Join(Environment.NewLine, lines) + Environment.NewLine +
-                        (failures == 0 ? "结果：卸载脚本可用" : $"结果：{failures} 项失败");
+                        (failures == 0 ? Loc.T("结果：卸载脚本可用", "Result: uninstall script works") : Loc.T($"结果：{failures} 项失败", $"Result: {failures} failed"));
 
         try
         {

@@ -1,4 +1,5 @@
 using System.Drawing;
+using LinkMouse.Core;
 
 namespace LinkMouse.App;
 
@@ -10,7 +11,7 @@ public sealed class PinDialog : Form
 
     public PinDialog(string peerName)
     {
-        Text = "输入配对码";
+        Text = Loc.T("输入配对码", "Enter pairing code");
         ClientSize = new Size(380, 190);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
@@ -23,7 +24,7 @@ public sealed class PinDialog : Form
 
         Controls.Add(new Label
         {
-            Text = $"「{peerName}」请求配对",
+            Text = Loc.T($"「{peerName}」请求配对", $"\"{peerName}\" wants to pair"),
             Location = new Point(24, 18),
             AutoSize = true,
             Font = new Font("Microsoft YaHei UI", 11F, FontStyle.Bold),
@@ -32,7 +33,7 @@ public sealed class PinDialog : Form
 
         Controls.Add(new Label
         {
-            Text = "请在对方电脑上查看 6 位配对码：",
+            Text = Loc.T("请在对方电脑上查看 6 位配对码：", "Enter the 6-digit pairing code shown on the other PC:"),
             Location = new Point(24, 50),
             AutoSize = true,
             ForeColor = Color.FromArgb(107, 114, 128),
@@ -56,7 +57,7 @@ public sealed class PinDialog : Form
 
         var ok = new Button
         {
-            Text = "确定",
+            Text = Loc.T("确定", "OK"),
             DialogResult = DialogResult.OK,
             Location = new Point(166, 140),
             Size = new Size(90, 32),
@@ -64,7 +65,7 @@ public sealed class PinDialog : Form
 
         var cancel = new Button
         {
-            Text = "取消",
+            Text = Loc.T("取消", "Cancel"),
             DialogResult = DialogResult.Cancel,
             Location = new Point(266, 140),
             Size = new Size(90, 32),
@@ -80,7 +81,7 @@ public sealed class PinDialog : Form
             if (DialogResult == DialogResult.OK && Pin.Length != 6)
             {
                 e.Cancel = true;
-                MessageBox.Show(this, "配对码是 6 位数字。", "LinkMouse",
+                MessageBox.Show(this, Loc.T("配对码是 6 位数字。", "The pairing code must be 6 digits."), "LinkMouse",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 _box.Focus();
             }
@@ -94,7 +95,7 @@ public sealed class DevicePickerForm : Form
 
     public DevicePickerForm(IReadOnlyList<DiscoveredPeer> devices)
     {
-        Text = "发现这些设备";
+        Text = Loc.T("发现这些设备", "Devices found");
         ClientSize = new Size(430, 320);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
@@ -107,7 +108,7 @@ public sealed class DevicePickerForm : Form
 
         Controls.Add(new Label
         {
-            Text = "选择要连接的电脑：",
+            Text = Loc.T("选择要连接的电脑：", "Choose a PC to connect to:"),
             Location = new Point(20, 18),
             AutoSize = true,
             ForeColor = Color.FromArgb(17, 24, 39),
@@ -131,7 +132,7 @@ public sealed class DevicePickerForm : Form
 
         var ok = new Button
         {
-            Text = "使用这台",
+            Text = Loc.T("使用这台", "Use this"),
             DialogResult = DialogResult.OK,
             Location = new Point(236, 262),
             Size = new Size(100, 34),
@@ -139,7 +140,7 @@ public sealed class DevicePickerForm : Form
 
         var cancel = new Button
         {
-            Text = "取消",
+            Text = Loc.T("取消", "Cancel"),
             DialogResult = DialogResult.Cancel,
             Location = new Point(346, 262),
             Size = new Size(64, 34),

@@ -35,7 +35,7 @@ public sealed class MainForm : Form
     private bool _syncingLocalIp;
 
     /// <summary>蓝牙还没监听起来时，「本机地址」里的占位文字。</summary>
-    private const string BluetoothPlaceholder = "（未开启）";
+    private static readonly string BluetoothPlaceholder = Loc.T("（未开启）", "(not enabled)");
 
     private Label _statusLabel = null!;
     private Label _detailLabel = null!;
@@ -81,16 +81,16 @@ public sealed class MainForm : Form
         LoadConfigIntoUi();
         RefreshLocalIps();
 
-        AppendLog("LinkMouse 已启动");
+        AppendLog(Loc.T("LinkMouse 已启动", "LinkMouse started"));
 
         if (startupNote != null)
             AppendLog(startupNote);
-        AppendLog("被控端：点「开始监听」并记住配对码；主控端：填 IP 或点「扫描」连接。");
+        AppendLog(Loc.T("被控端：点「开始监听」并记住配对码；主控端：填 IP 或点「扫描」连接。", "Controlled side: click \"Start listening\" and note the pairing code; host side: enter the IP or click \"Scan\" to connect."));
 
         if (ScreenInfo.IsElevated)
-            AppendLog("当前以管理员权限运行：可以操作以管理员身份运行的窗口（如应用商店、任务管理器）。");
+            AppendLog(Loc.T("当前以管理员权限运行：可以操作以管理员身份运行的窗口（如应用商店、任务管理器）。", "Running as administrator: elevated windows (such as Microsoft Store and Task Manager) accept input."));
         else
-            AppendLog("当前为普通权限：以管理员身份运行的窗口不会接受输入（右键 → 以管理员身份运行可解决）。");
+            AppendLog(Loc.T("当前为普通权限：以管理员身份运行的窗口不会接受输入（右键 → 以管理员身份运行可解决）。", "Running with standard privileges: elevated windows will not accept input (right-click and choose Run as administrator to fix)."));
 
         if (_hostMode && !preview)
             StartHostEngine();
@@ -105,7 +105,7 @@ public sealed class MainForm : Form
 
             if (autoListen && _client == null)
             {
-                AppendLog("上次退出前正在监听，已自动开始监听");
+                AppendLog(Loc.T("上次退出前正在监听，已自动开始监听", "Was listening before exit; started listening automatically"));
                 StartListening((int)_clientPort.Value);
             }
         };
@@ -165,19 +165,26 @@ public sealed class MainForm : Form
     {
         _config.Paired.Clear();
         ConfigStore.Save(_config);
-        AppendLog("已清除所有配对记录，下次连接需要重新输入配对码。");
+        AppendLog(Loc.T("已清除所有配对记录，下次连接需要重新输入配对码。", "All pairings cleared. The pairing code will be required again on the next connection."));
     }
 
     public void Uninstall()
     {
         if (MessageBox.Show(this,
-                "卸载会删除：\r\n\r\n" +
-                "  · 开机自启项\r\n" +
-                "  · 配对记录与设置（%APPDATA%\\LinkMouse）\r\n" +
-                "  · 程序文件 LinkMouse.exe\r\n\r\n" +
-                "Windows 防火墙里的放行规则会保留，可在「允许应用通过防火墙」里手动删除。\r\n\r\n" +
-                "确定卸载？",
-                "卸载 LinkMouse", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+                Loc.T(
+                    "卸载会删除：\r\n\r\n" +
+                    "  · 开机自启项\r\n" +
+                    "  · 配对记录与设置（%APPDATA%\\LinkMouse）\r\n" +
+                    "  · 程序文件 LinkMouse.exe\r\n\r\n" +
+                    "Windows 防火墙里的放行规则会保留，可在「允许应用通过防火墙」里手动删除。\r\n\r\n" +
+                    "确定卸载？",
+                    "Uninstall will remove:\r\n\r\n" +
+                    "  · Autostart entry\r\n" +
+                    "  · Pairings and settings (%APPDATA%\\LinkMouse)\r\n" +
+                    "  · Program file LinkMouse.exe\r\n\r\n" +
+                    "Windows Firewall rules will be kept; remove them manually in \"Allow an app through Windows Firewall\".\r\n\r\n" +
+                    "Uninstall now?"),
+                Loc.T("卸载 LinkMouse", "Uninstall LinkMouse"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
                 MessageBoxDefaultButton.Button2) != DialogResult.Yes)
         {
             return;
@@ -190,7 +197,8 @@ public sealed class MainForm : Form
         if (!Uninstaller.ScheduleFileRemoval(exe, out string error))
         {
             MessageBox.Show(this,
-                "自动删除程序文件失败：" + error + "\r\n其余数据已清理，请手动删除 LinkMouse.exe。",
+                Loc.T("自动删除程序文件失败：" + error + "\r\n其余数据已清理，请手动删除 LinkMouse.exe。",
+                    "Could not schedule deletion of the program file: " + error + "\r\nOther data has been removed; please delete LinkMouse.exe manually."),
                 "LinkMouse", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
@@ -241,7 +249,7 @@ public sealed class MainForm : Form
     {
         SuspendLayout();
 
-        Text = "LinkMouse 跨屏键鼠";
+        Text = Loc.T("LinkMouse 跨屏键鼠", "LinkMouse — Keyboard & Mouse Sharing");
         ClientSize = new Size(760, 628);
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
@@ -269,7 +277,7 @@ public sealed class MainForm : Form
 
         header.Controls.Add(new Label
         {
-            Text = "一套键鼠，多台电脑 · 鼠标滑过屏幕边缘即切换",
+            Text = Loc.T("一套键鼠，多台电脑 · 鼠标滑过屏幕边缘即切换", "One keyboard and mouse · slide between PCs"),
             Location = new Point(26, 47),
             AutoSize = true,
             ForeColor = Muted,
@@ -277,7 +285,7 @@ public sealed class MainForm : Form
 
         _statusLabel = new Label
         {
-            Text = "● 未连接",
+            Text = Loc.T("● 未连接", "● Not connected"),
             Location = new Point(500, 20),
             Size = new Size(236, 24),
             TextAlign = ContentAlignment.MiddleRight,
@@ -297,8 +305,8 @@ public sealed class MainForm : Form
         header.Controls.Add(_detailLabel);
         Controls.Add(header);
 
-        _clientModeButton = MakeModeButton("被控端 · 接收", 24);
-        _hostModeButton = MakeModeButton("主控端 · 操作", 182);
+        _clientModeButton = MakeModeButton(Loc.T("被控端 · 接收", "Controlled · Receive"), 24);
+        _hostModeButton = MakeModeButton(Loc.T("主控端 · 操作", "Host · Control"), 182);
         Controls.Add(_clientModeButton);
         Controls.Add(_hostModeButton);
 
@@ -319,14 +327,14 @@ public sealed class MainForm : Form
         BuildClientPanel();
         BuildHostPanel();
 
-        _toggleButton = FlatButton("切换控制权", 24, 430, 232, 40, true);
+        _toggleButton = FlatButton(Loc.T("切换控制权", "Switch control"), 24, 430, 232, 40, true);
         _toggleButton.Enabled = false;
         _toggleButton.Click += (_, _) => ToggleRemote();
         Controls.Add(_toggleButton);
 
         _clipboardCheck = new CheckBox
         {
-            Text = "同步剪贴板（文字 / 文件）",
+            Text = Loc.T("同步剪贴板（文字 / 文件）", "Sync clipboard (text / files)"),
             Location = new Point(274, 438),
             AutoSize = true,
             Checked = _config.ClipboardSync,
@@ -342,7 +350,7 @@ public sealed class MainForm : Form
 
         _startupCheck = new CheckBox
         {
-            Text = "开机自启",
+            Text = Loc.T("开机自启", "Launch at startup"),
             Location = new Point(524, 438),
             AutoSize = true,
             Checked = StartupHelper.IsEnabled,
@@ -357,9 +365,9 @@ public sealed class MainForm : Form
             if (note != null)
                 AppendLog(note);
             else if (_startupCheck.Checked)
-                AppendLog("已开启开机自启（任务计划程序：登录后以管理员权限静默启动）");
+                AppendLog(Loc.T("已开启开机自启（任务计划程序：登录后以管理员权限静默启动）", "Autostart enabled (Task Scheduler: silent elevated start at logon)"));
             else
-                AppendLog("已关闭开机自启");
+                AppendLog(Loc.T("已关闭开机自启", "Autostart disabled"));
         };
         Controls.Add(_startupCheck);
 
@@ -386,7 +394,7 @@ public sealed class MainForm : Form
         logCard.Controls.Add(_logBox);
         Controls.Add(logCard);
 
-        Controls.Add(TextLabel("v0.2.7 · 仅 Windows · 局域网 / 蓝牙直连 · AES-256-GCM", 24, 612,
+        Controls.Add(TextLabel(Loc.T("v0.2.7 · 仅 Windows · 局域网 / 蓝牙直连 · AES-256-GCM", "v0.2.7 · Windows only · LAN / Bluetooth direct · AES-256-GCM"), 24, 612,
             Color.FromArgb(148, 163, 184), 8.5F));
 
         ResumeLayout(false);
@@ -394,7 +402,7 @@ public sealed class MainForm : Form
 
     private void BuildClientPanel()
     {
-        _clientPanel.Controls.Add(TextLabel("监听端口", 20, 26, Ink));
+        _clientPanel.Controls.Add(TextLabel(Loc.T("监听端口", "Listen port"), 20, 26, Ink));
 
         _clientPort = new NumericUpDown
         {
@@ -407,11 +415,11 @@ public sealed class MainForm : Form
         };
         _clientPanel.Controls.Add(_clientPort);
 
-        _listenButton = FlatButton("开始监听", 180, 20, 118, 32, true);
+        _listenButton = FlatButton(Loc.T("开始监听", "Start listening"), 180, 20, 118, 32, true);
         _listenButton.Click += OnListenClicked;
         _clientPanel.Controls.Add(_listenButton);
 
-        _clientPanel.Controls.Add(TextLabel("配对码", 20, 72, Ink));
+        _clientPanel.Controls.Add(TextLabel(Loc.T("配对码", "Pairing code"), 20, 72, Ink));
         _pinLabel = new Label
         {
             Text = "------",
@@ -422,7 +430,7 @@ public sealed class MainForm : Form
         };
         _clientPanel.Controls.Add(_pinLabel);
 
-        _clientPanel.Controls.Add(TextLabel("本机地址", 20, 112, Ink));
+        _clientPanel.Controls.Add(TextLabel(Loc.T("本机地址", "Local address"), 20, 112, Ink));
         _localIpBox = new ComboBox
         {
             Location = new Point(96, 108),
@@ -436,27 +444,27 @@ public sealed class MainForm : Form
         };
         _clientPanel.Controls.Add(_localIpBox);
 
-        var refreshButton = FlatButton("刷新", 326, 106, 56, 30, false);
+        var refreshButton = FlatButton(Loc.T("刷新", "Refresh"), 326, 106, 56, 30, false);
         refreshButton.Click += (_, _) => RefreshLocalIps();
         _clientPanel.Controls.Add(refreshButton);
 
-        var copyButton = FlatButton("复制", 390, 106, 56, 30, false);
+        var copyButton = FlatButton(Loc.T("复制", "Copy"), 390, 106, 56, 30, false);
         copyButton.Click += (_, _) =>
         {
             string address = CurrentLocalIp();
 
             if (address == BluetoothPlaceholder)
             {
-                AppendLog("蓝牙还没开启，没有可复制的地址；点下面「蓝牙」那一行重试");
+                AppendLog(Loc.T("蓝牙还没开启，没有可复制的地址；点下面「蓝牙」那一行重试", "Bluetooth is not enabled yet, so there is no address to copy. Click the Bluetooth line below to retry."));
                 return;
             }
 
-            CopyText(address, "本机地址");
+            CopyText(address, Loc.T("本机地址", "local address"));
         };
         _clientPanel.Controls.Add(copyButton);
 
         // 被控端两条链路是同时监听的，这里只是选「给主控端看哪个地址」，不影响实际监听
-        _clientPanel.Controls.Add(TextLabel("连接方式", 452, 112, Ink));
+        _clientPanel.Controls.Add(TextLabel(Loc.T("连接方式", "Transport"), 452, 112, Ink));
 
         _clientTransportBox = new ComboBox
         {
@@ -465,14 +473,14 @@ public sealed class MainForm : Form
             DropDownStyle = ComboBoxStyle.DropDownList,
             FlatStyle = FlatStyle.Flat,
         };
-        _clientTransportBox.Items.AddRange(new object[] { "局域网", "蓝牙" });
+        _clientTransportBox.Items.AddRange(new object[] { Loc.T("局域网", "LAN"), Loc.T("蓝牙", "Bluetooth") });
         _clientTransportBox.SelectedIndex = 0;
         _clientTransportBox.SelectedIndexChanged += (_, _) => RefreshLocalIps();
         _clientPanel.Controls.Add(_clientTransportBox);
 
         _hostsLabel = new Label
         {
-            Text = "已连接：无",
+            Text = Loc.T("已连接：无", "Connected: none"),
             Location = new Point(20, 152),
             Size = new Size(660, 22),
             ForeColor = Muted,
@@ -497,14 +505,14 @@ public sealed class MainForm : Form
 
             if (_client.BluetoothAddress is string address)
             {
-                CopyText(address, "蓝牙地址");
+                CopyText(address, Loc.T("蓝牙地址", "Bluetooth address"));
                 return;
             }
 
             _client.RetryBluetooth(out string error);
 
             if (_client.BluetoothAddress == null)
-                AppendLog("蓝牙仍然不可用：" + (error.Length > 0 ? error : _client.BluetoothError));
+                AppendLog(Loc.T("蓝牙仍然不可用：", "Bluetooth is still unavailable: ") + (error.Length > 0 ? error : _client.BluetoothError));
 
             RefreshLocalIps();
             UpdateUi();
@@ -513,12 +521,12 @@ public sealed class MainForm : Form
 
         // 选中的是蓝牙地址时，这行提示要跟着改成「填 MAC」
         _addressHint = HintLabel(
-            "主控端填上面的 IP（或点「扫描」自动发现），首次连接输入配对码，之后自动识别。",
+            Loc.T("主控端填上面的 IP（或点「扫描」自动发现），首次连接输入配对码，之后自动识别。", "Enter the IP above on the host (or click Scan). A pairing code is needed only on the first connection."),
             20, 202, 660);
         _clientPanel.Controls.Add(_addressHint);
 
         _clientPanel.Controls.Add(HintLabel(
-            "配对码每次「开始监听」都会重新生成；同一台主控端配对过一次就不用再输。",
+            Loc.T("配对码每次「开始监听」都会重新生成；同一台主控端配对过一次就不用再输。", "A new pairing code is generated each time listening starts; paired hosts do not need it again."),
             20, 226, 660));
     }
 
@@ -563,8 +571,8 @@ public sealed class MainForm : Form
     /// <summary>标签和「扫描」按钮跟连接方式走：蓝牙填的是 MAC、没有广播扫描可用。</summary>
     private void ApplyTransportLabels(bool bluetooth)
     {
-        _addressLabel.Text = bluetooth ? "蓝牙地址" : "对方 IP";
-        _portLabel.Text = bluetooth ? "频道" : "端口";
+        _addressLabel.Text = bluetooth ? Loc.T("蓝牙地址", "BT address") : Loc.T("对方 IP", "Remote IP");
+        _portLabel.Text = bluetooth ? Loc.T("频道", "Channel") : Loc.T("端口", "Port");
         _scanButton.Enabled = !bluetooth && !_busy;
     }
 
@@ -573,24 +581,26 @@ public sealed class MainForm : Form
 
     private void BuildHostPanel()
     {
-        _addressLabel = TextLabel("对方 IP", 20, 26, Ink);
+        bool english = Loc.IsEnglish;
+
+        _addressLabel = TextLabel(Loc.T("对方 IP", "Remote IP"), 20, 26, Ink);
         _hostPanel.Controls.Add(_addressLabel);
 
         _hostIpBox = new TextBox
         {
-            Location = new Point(96, 22),
-            Size = new Size(128, 26),
+            Location = new Point(english ? 104 : 96, 22),
+            Size = new Size(english ? 140 : 128, 26),
             BorderStyle = BorderStyle.FixedSingle,
         };
         _hostPanel.Controls.Add(_hostIpBox);
 
-        _portLabel = TextLabel("端口", 232, 26, Ink);
+        _portLabel = TextLabel(Loc.T("端口", "Port"), english ? 258 : 232, 26, Ink);
         _hostPanel.Controls.Add(_portLabel);
 
         _hostPort = new NumericUpDown
         {
-            Location = new Point(272, 22),
-            Size = new Size(72, 26),
+            Location = new Point(english ? 320 : 272, 22),
+            Size = new Size(english ? 62 : 72, 26),
             Minimum = 1024,
             Maximum = 65535,
             Value = 47823,
@@ -598,30 +608,30 @@ public sealed class MainForm : Form
         };
         _hostPanel.Controls.Add(_hostPort);
 
-        _scanButton = FlatButton("扫描", 356, 20, 70, 32, false);
+        _scanButton = FlatButton(Loc.T("扫描", "Scan"), english ? 392 : 356, 20, english ? 64 : 70, 32, false);
         _scanButton.Click += OnScanClicked;
         _hostPanel.Controls.Add(_scanButton);
 
-        _connectButton = FlatButton("连接", 436, 20, 118, 32, true);
+        _connectButton = FlatButton(Loc.T("连接", "Connect"), english ? 466 : 436, 20, english ? 112 : 118, 32, true);
         _connectButton.Click += OnConnectClicked;
         _hostPanel.Controls.Add(_connectButton);
 
         // 局域网填 IP，蓝牙填对方界面上的蓝牙地址。两条链路跑的是同一套协议，只是「地址」的含义不同
         _transportBox = new ComboBox
         {
-            Location = new Point(562, 21),
-            Size = new Size(118, 26),
+            Location = new Point(english ? 590 : 562, 21),
+            Size = new Size(english ? 108 : 118, 26),
             DropDownStyle = ComboBoxStyle.DropDownList,
             FlatStyle = FlatStyle.Flat,
         };
-        _transportBox.Items.AddRange(new object[] { "局域网", "蓝牙" });
+        _transportBox.Items.AddRange(new object[] { Loc.T("局域网", "LAN"), Loc.T("蓝牙", "Bluetooth") });
         _transportBox.SelectedIndex = _config.LastTransport == Transport.Bluetooth ? 1 : 0;
         _transportBox.SelectedIndexChanged += (_, _) => ApplyTransportToUi();
         _hostPanel.Controls.Add(_transportBox);
 
         _localIpLabel = new Label
         {
-            Text = "本机 …",
+            Text = Loc.T("本机 …", "This PC …"),
             Location = new Point(392, 70),
             Size = new Size(300, 22),
             TextAlign = ContentAlignment.MiddleRight,
@@ -630,10 +640,10 @@ public sealed class MainForm : Form
             Cursor = Cursors.Hand,
         };
         // 这一块是主控端面板里的「本机 IP」，跟被控端选中的地址无关，固定用首选局域网地址
-        _localIpLabel.Click += (_, _) => CopyText(NetworkInfo.Primary, "本机地址");
+        _localIpLabel.Click += (_, _) => CopyText(NetworkInfo.Primary, Loc.T("本机地址", "local address"));
         _hostPanel.Controls.Add(_localIpLabel);
 
-        _hostPanel.Controls.Add(TextLabel("已连接设备", 20, 72, Ink));
+        _hostPanel.Controls.Add(TextLabel(Loc.T("已连接设备", "Devices"), 20, 72, Ink));
 
         _peerList = new FlowLayoutPanel
         {
@@ -647,7 +657,7 @@ public sealed class MainForm : Form
         _hostPanel.Controls.Add(_peerList);
 
         _hostPanel.Controls.Add(HintLabel(
-            "连过的设备会留在列表里，断线后自动重连。蓝牙方式：先在 Windows 设置里配对两台电脑，再填对方显示的蓝牙地址（频道 0 = 自动）。",
+            Loc.T("连过的设备会留在列表里，断线后自动重连。蓝牙方式：先在 Windows 设置里配对两台电脑，再填对方显示的蓝牙地址（频道 0 = 自动）。", "Saved devices reconnect automatically. Bluetooth: pair both PCs in Windows Settings first."),
             20, 246, 660));
     }
 
@@ -767,7 +777,7 @@ public sealed class MainForm : Form
         else if (_config.AutoListen)
             StartListening((int)_clientPort.Value);
 
-        AppendLog(hostMode ? "已切换为「主控端」" : "已切换为「被控端」");
+        AppendLog(hostMode ? Loc.T("已切换为「主控端」", "Switched to Host") : Loc.T("已切换为「被控端」", "Switched to Controlled"));
         RebuildPeers();
         UpdateUi();
     }
@@ -787,7 +797,7 @@ public sealed class MainForm : Form
         if (!engine.Start(out string error))
         {
             engine.Dispose();
-            MessageBox.Show(this, error, "无法启动键盘鼠标监听", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, error, Loc.T("无法启动键盘鼠标监听", "Cannot start keyboard and mouse capture"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
@@ -813,7 +823,7 @@ public sealed class MainForm : Form
             _pinLabel.Text = "------";
             _config.AutoListen = false;
             ConfigStore.Save(_config);
-            AppendLog("已停止监听");
+            AppendLog(Loc.T("已停止监听", "Stopped listening"));
             RefreshLocalIps();
             UpdateUi();
             return;
@@ -838,7 +848,7 @@ public sealed class MainForm : Form
         if (!engine.Start(port, pin, out string error, _config.BluetoothListen))
         {
             engine.Dispose();
-            MessageBox.Show(this, error, "无法开始监听", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, error, Loc.T("无法开始监听", "Cannot start listening"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
@@ -852,14 +862,14 @@ public sealed class MainForm : Form
         RefreshLocalIps();
 
         AppendLog(_clientTransportBox.SelectedIndex == 1
-            ? $"本机地址 {CurrentLocalIp()}（蓝牙），让对方把连接方式切到「蓝牙」填这个地址"
-            : $"本机地址 {CurrentLocalIp()}，让对方在「主控端」填这个 IP，或点「扫描」自动发现");
-        AppendLog("下次启动会自动开始监听；配对过的主控端重新连上来不需要配对码");
+            ? Loc.T($"本机地址 {CurrentLocalIp()}（蓝牙），让对方把连接方式切到「蓝牙」填这个地址", $"Local address {CurrentLocalIp()} (Bluetooth). Set the transport to \"Bluetooth\" on the host and enter this address.")
+            : Loc.T($"本机地址 {CurrentLocalIp()}，让对方在「主控端」填这个 IP，或点「扫描」自动发现", $"Local address {CurrentLocalIp()}. Enter this IP on the host, or click \"Scan\" to discover it automatically."));
+        AppendLog(Loc.T("下次启动会自动开始监听；配对过的主控端重新连上来不需要配对码", "Listening will start automatically on next launch; a paired host does not need the pairing code again"));
 
         if (engine.BluetoothAddress != null)
-            AppendLog($"蓝牙方式：对方主控端把连接方式切到「蓝牙」，填 {engine.BluetoothAddress}（频道 {engine.BluetoothChannel}）");
+            AppendLog(Loc.T($"蓝牙方式：对方主控端把连接方式切到「蓝牙」，填 {engine.BluetoothAddress}（频道 {engine.BluetoothChannel}）", $"Bluetooth: on the host, set the transport to \"Bluetooth\" and enter {engine.BluetoothAddress} (channel {engine.BluetoothChannel})"));
         else
-            AppendLog("蓝牙不可用：" + engine.BluetoothError + "。局域网连接不受影响");
+            AppendLog(Loc.T("蓝牙不可用：", "Bluetooth unavailable: ") + engine.BluetoothError + Loc.T("。局域网连接不受影响", ". LAN connections are unaffected"));
 
         UpdateUi();
     }
@@ -876,8 +886,8 @@ public sealed class MainForm : Form
         if (address.Length == 0)
         {
             MessageBox.Show(this, bluetooth
-                    ? "先填对方电脑的蓝牙地址（在对方「被控端」界面上，形如 AA:BB:CC:DD:EE:FF）。"
-                    : "先填对方电脑的 IP，或者点「扫描」自动发现。",
+                    ? Loc.T("先填对方电脑的蓝牙地址（在对方「被控端」界面上，形如 AA:BB:CC:DD:EE:FF）。", "Enter the other PC's Bluetooth address first (shown on its Controlled screen, e.g. AA:BB:CC:DD:EE:FF).")
+                    : Loc.T("先填对方电脑的 IP，或者点「扫描」自动发现。", "Enter the other PC's IP first, or click \"Scan\" to discover it."),
                 "LinkMouse", MessageBoxButtons.OK, MessageBoxIcon.Information);
             _hostIpBox.Focus();
             return;
@@ -885,7 +895,7 @@ public sealed class MainForm : Form
 
         if (bluetooth && !Bluetooth.TryParseAddress(address, out string mac, out _))
         {
-            MessageBox.Show(this, $"蓝牙地址格式不对：{address}。应该形如 AA:BB:CC:DD:EE:FF。",
+            MessageBox.Show(this, Loc.T($"蓝牙地址格式不对：{address}。应该形如 AA:BB:CC:DD:EE:FF。", $"Invalid Bluetooth address: {address}. Expected format: AA:BB:CC:DD:EE:FF."),
                 "LinkMouse", MessageBoxButtons.OK, MessageBoxIcon.Information);
             _hostIpBox.Focus();
             return;
@@ -914,7 +924,7 @@ public sealed class MainForm : Form
             catch (Exception ex)
             {
                 peer = null;
-                error = "连接异常：" + ex.Message;
+                error = Loc.T("连接异常：", "Connection error: ") + ex.Message;
             }
 
             try
@@ -925,8 +935,8 @@ public sealed class MainForm : Form
 
                     if (peer == null)
                     {
-                        AppendLog("连接失败：" + error);
-                        MessageBox.Show(this, error, "连接失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        AppendLog(Loc.T("连接失败：", "Connection failed: ") + error);
+                        MessageBox.Show(this, error, Loc.T("连接失败", "Connection failed"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         return;
                     }
 
@@ -966,7 +976,7 @@ public sealed class MainForm : Form
             return;
 
         _scanButton.Enabled = false;
-        AppendLog("正在扫描局域网…");
+        AppendLog(Loc.T("正在扫描局域网…", "Scanning the LAN…"));
 
         var thread = new Thread(() =>
         {
@@ -980,12 +990,12 @@ public sealed class MainForm : Form
 
                     if (devices.Count == 0)
                     {
-                        AppendLog("没有发现设备。确认两台电脑在同一网段、对方已点「开始监听」。");
+                        AppendLog(Loc.T("没有发现设备。确认两台电脑在同一网段、对方已点「开始监听」。", "No devices found. Make sure both PCs are on the same subnet and the other side clicked \"Start listening\"."));
                         return;
                     }
 
-                    AppendLog($"发现 {devices.Count} 台设备：" +
-                              string.Join("、", devices.Select(d => $"{d.Name}({d.Address})")));
+                    AppendLog(Loc.T($"发现 {devices.Count} 台设备：", $"Found {devices.Count} device(s): ") +
+                              string.Join(Loc.T("、", ", "), devices.Select(d => $"{d.Name}({d.Address})")));
 
                     if (devices.Count == 1)
                     {
@@ -1017,7 +1027,7 @@ public sealed class MainForm : Form
         _transportBox.SelectedIndex = 0;
         _hostIpBox.Text = device.Address;
         _hostPort.Value = Math.Clamp(device.Port, 1024, 65535);
-        AppendLog($"已填入 {device.Name}（{device.Address}:{device.Port}），点「连接」继续。");
+        AppendLog(Loc.T($"已填入 {device.Name}（{device.Address}:{device.Port}），点「连接」继续。", $"Filled in {device.Name} ({device.Address}:{device.Port}). Click \"Connect\" to continue."));
     }
 
     private string? AskPin(string peerName)
@@ -1051,11 +1061,11 @@ public sealed class MainForm : Form
 
                 if (content.Kind == ClipboardKind.Text)
                 {
-                    AppendLog("已同步对方剪贴板文本");
+                    AppendLog(Loc.T("已同步对方剪贴板文本", "Synced clipboard text from the other PC"));
                 }
                 else
                 {
-                    AppendLog($"已接收 {content.Files?.Count ?? 0} 个文件，可直接在资源管理器里粘贴");
+                    AppendLog(Loc.T($"已接收 {content.Files?.Count ?? 0} 个文件，可直接在资源管理器里粘贴", $"Received {content.Files?.Count ?? 0} file(s). Paste them in File Explorer."));
                 }
             }));
         }
@@ -1118,7 +1128,7 @@ public sealed class MainForm : Form
         {
             _peerList.Controls.Add(new Label
             {
-                Text = "还没有设备。填对方 IP 点「连接」，或点「扫描」自动发现。连过一次后会留在列表里自动重连。",
+                Text = Loc.T("还没有设备。填对方 IP 点「连接」，或点「扫描」自动发现。连过一次后会留在列表里自动重连。", "No devices yet. Enter the other PC's IP and click \"Connect\", or click \"Scan\". A device you connect to once stays in the list and reconnects automatically."),
                 AutoSize = true,
                 MaximumSize = new Size(Px(640), 0),
                 ForeColor = Muted,
@@ -1147,8 +1157,8 @@ public sealed class MainForm : Form
             prefs = new List<PeerPref>
             {
                 new() { Address = "192.168.31.190", Name = "DESKTOP-OFFICE", Side = 0 },
-                new() { Address = "192.168.31.57", Name = "小明的笔记本", Side = 1 },
-                new() { Address = "192.168.31.88", Name = "客厅主机", Side = 3 },
+                new() { Address = "192.168.31.57", Name = Loc.T("小明的笔记本", "Alex's laptop"), Side = 1 },
+                new() { Address = "192.168.31.88", Name = Loc.T("客厅主机", "Living room PC"), Side = 3 },
             };
         }
 
@@ -1212,11 +1222,28 @@ public sealed class MainForm : Form
             e.Graphics.DrawRectangle(pen, 0, 0, row.Width - 1, row.Height - 1);
         };
 
+        // 英文文案更长，列宽单独排一套；中文布局保持原样
+        bool english = Loc.IsEnglish;
+        int nameX = english ? 8 : 10;
+        int nameW = english ? 92 : 130;
+        int addressX = english ? 102 : 144;
+        int addressW = english ? 96 : 100;
+        int sideX = english ? 200 : 248;
+        int sideW = english ? 72 : 80;
+        int takeX = english ? 274 : 334;
+        int takeW = english ? 80 : 54;
+        int toggleX = english ? 356 : 392;
+        int toggleW = english ? 86 : 54;
+        int removeX = english ? 444 : 450;
+        int removeW = english ? 72 : 46;
+        int statusX = english ? 520 : 502;
+        int statusW = english ? 124 : 140;
+
         row.Controls.Add(new Label
         {
             Text = name,
-            Location = new Point(Px(10), Px(12)),
-            Size = new Size(Px(130), Px(20)),
+            Location = new Point(Px(nameX), Px(12)),
+            Size = new Size(Px(nameW), Px(20)),
             AutoEllipsis = true,
             ForeColor = Ink,
         });
@@ -1224,8 +1251,8 @@ public sealed class MainForm : Form
         row.Controls.Add(new Label
         {
             Text = shownAddress,
-            Location = new Point(Px(144), Px(12)),
-            Size = new Size(Px(100), Px(20)),
+            Location = new Point(Px(addressX), Px(12)),
+            Size = new Size(Px(addressW), Px(20)),
             AutoEllipsis = true,
             ForeColor = bluetooth ? Accent : Muted,
             Font = bluetooth ? new Font("Consolas", 9F) : Font,
@@ -1233,12 +1260,12 @@ public sealed class MainForm : Form
 
         var sideBox = new ComboBox
         {
-            Location = new Point(Px(248), Px(9)),
-            Size = new Size(Px(80), Px(24)),
+            Location = new Point(Px(sideX), Px(9)),
+            Size = new Size(Px(sideW), Px(24)),
             DropDownStyle = ComboBoxStyle.DropDownList,
             FlatStyle = FlatStyle.Flat,
         };
-        sideBox.Items.AddRange(new object[] { "右侧", "左侧", "上方", "下方" });
+        sideBox.Items.AddRange(new object[] { Loc.T("右侧", "Right"), Loc.T("左侧", "Left"), Loc.T("上方", "Top"), Loc.T("下方", "Bottom") });
         sideBox.SelectedIndex = (int)side;
         sideBox.SelectedIndexChanged += (_, _) =>
         {
@@ -1253,11 +1280,11 @@ public sealed class MainForm : Form
                 _host.UpdateSide(address, newSide);
 
             SavePeerPref(address, port, newSide, machineId, name, transport);
-            AppendLog($"{name} 放在{sideBox.Text}");
+            AppendLog(Loc.T($"{name} 放在{sideBox.Text}", $"{name} placed on the {sideBox.Text.ToLowerInvariant()} side"));
         };
         row.Controls.Add(sideBox);
 
-        var takeButton = FlatButton("接管", Px(334), Px(7), Px(54), Px(28), true);
+        var takeButton = FlatButton(Loc.T("接管", "Take over"), Px(takeX), Px(7), Px(takeW), Px(28), true);
         takeButton.Enabled = connected;
         takeButton.Click += (_, _) =>
         {
@@ -1267,7 +1294,7 @@ public sealed class MainForm : Form
         };
         row.Controls.Add(takeButton);
 
-        var toggleButton = FlatButton(connected ? "断开" : "连接", Px(392), Px(7), Px(54), Px(28), false);
+        var toggleButton = FlatButton(connected ? Loc.T("断开", "Disconnect") : Loc.T("连接", "Connect"), Px(toggleX), Px(7), Px(toggleW), Px(28), false);
         toggleButton.Click += (_, _) =>
         {
             if (_host == null)
@@ -1295,12 +1322,12 @@ public sealed class MainForm : Form
         };
         row.Controls.Add(toggleButton);
 
-        var removeButton = FlatButton("移除", Px(450), Px(7), Px(46), Px(28), false);
+        var removeButton = FlatButton(Loc.T("移除", "Remove"), Px(removeX), Px(7), Px(removeW), Px(28), false);
         removeButton.Click += (_, _) =>
         {
             _host?.Unwant(address);
             RemovePeerPref(address);
-            AppendLog($"已移除 {name}，不再自动重连");
+            AppendLog(Loc.T($"已移除 {name}，不再自动重连", $"Removed {name}; it will no longer reconnect automatically."));
             RebuildPeers();
             UpdateUi();
         };
@@ -1311,30 +1338,30 @@ public sealed class MainForm : Form
 
         if (connected)
         {
-            status = bluetooth ? "已连接（蓝牙）" : "已连接";
+            status = bluetooth ? Loc.T("已连接（蓝牙）", "Connected (Bluetooth)") : Loc.T("已连接", "Connected");
             statusColor = Success;
         }
         else if (state.NeedsPairing)
         {
-            status = "需要配对";
+            status = Loc.T("需要配对", "Pairing required");
             statusColor = Danger;
         }
         else if (state.Paused)
         {
-            status = "已断开";
+            status = Loc.T("已断开", "Disconnected");
             statusColor = Muted;
         }
         else
         {
-            status = "自动重连中…";
+            status = Loc.T("自动重连中…", "Reconnecting…");
             statusColor = Color.FromArgb(180, 83, 9);
         }
 
         row.Controls.Add(new Label
         {
             Text = status,
-            Location = new Point(Px(502), Px(12)),
-            Size = new Size(Px(140), Px(20)),
+            Location = new Point(Px(statusX), Px(12)),
+            Size = new Size(Px(statusW), Px(20)),
             AutoEllipsis = true,
             ForeColor = statusColor,
         });
@@ -1402,7 +1429,7 @@ public sealed class MainForm : Form
         _clientPanel.Visible = !_hostMode;
         _hostPanel.Visible = _hostMode;
 
-        _listenButton.Text = listening ? "停止监听" : "开始监听";
+        _listenButton.Text = listening ? Loc.T("停止监听", "Stop listening") : Loc.T("开始监听", "Start listening");
         _clientPort.Enabled = !listening;
         _localIpBox.Enabled = !listening;
 
@@ -1412,12 +1439,12 @@ public sealed class MainForm : Form
         }
         else if (_client.BluetoothAddress is string bluetoothAddress)
         {
-            _btLabel.Text = $"蓝牙 {bluetoothAddress} · 频道 {_client.BluetoothChannel}（点这里复制地址）";
+            _btLabel.Text = Loc.T($"蓝牙 {bluetoothAddress} · 频道 {_client.BluetoothChannel}（点这里复制地址）", $"Bluetooth {bluetoothAddress} · channel {_client.BluetoothChannel} (click to copy)");
             _btLabel.ForeColor = Ink;
         }
         else
         {
-            _btLabel.Text = "蓝牙不可用：" + _client.BluetoothError + " · 打开蓝牙后点这行重试";
+            _btLabel.Text = Loc.T("蓝牙不可用：", "Bluetooth unavailable: ") + _client.BluetoothError + Loc.T(" · 打开蓝牙后点这行重试", " · turn on Bluetooth, then click here to retry");
             _btLabel.ForeColor = Muted;
         }
 
@@ -1425,27 +1452,27 @@ public sealed class MainForm : Form
         {
             var sessions = _client.Sessions;
             _hostsLabel.Text = sessions.Count == 0
-                ? "已连接：无"
-                : "已连接：" + string.Join("、", sessions.Select(s => $"{s.PeerName}({s.Address})"));
+                ? Loc.T("已连接：无", "Connected: none")
+                : Loc.T("已连接：", "Connected: ") + string.Join(Loc.T("、", ", "), sessions.Select(s => $"{s.PeerName}({s.Address})"));
 
             // 有新主控端接入时把窗口收进托盘，否则远端键盘会打进本窗口的输入框
             if (sessions.Count > _lastSessionCount && ContainsFocus && Visible)
             {
                 Hide();
-                AppendLog("已有主控端接入，窗口收进托盘（避免抢占键盘焦点）");
+                AppendLog(Loc.T("已有主控端接入，窗口收进托盘（避免抢占键盘焦点）", "A host connected; hiding the window to the tray so it does not steal keyboard focus"));
             }
 
             _lastSessionCount = sessions.Count;
         }
         else
         {
-            _hostsLabel.Text = "已连接：无";
+            _hostsLabel.Text = Loc.T("已连接：无", "Connected: none");
             _lastSessionCount = 0;
         }
 
         bool canToggle = peers.Count > 0 && !_busy;
         _toggleButton.Enabled = canToggle;
-        _toggleButton.Text = remote ? "收回控制权" : "切换控制权";
+        _toggleButton.Text = remote ? Loc.T("收回控制权", "Return control") : Loc.T("切换控制权", "Switch control");
 
         if (!canToggle)
         {
@@ -1465,35 +1492,35 @@ public sealed class MainForm : Form
 
         if (remote && active != null)
         {
-            _statusLabel.Text = $"● 正在控制「{active.Name}」";
+            _statusLabel.Text = Loc.T($"● 正在控制「{active.Name}」", $"● Controlling \"{active.Name}\"");
             _statusLabel.ForeColor = Accent;
-            _detailLabel.Text = $"目标 {active.Desktop} · 鼠标滑回本机边缘即可收回";
+            _detailLabel.Text = Loc.T($"目标 {active.Desktop} · 鼠标滑回本机边缘即可收回", $"Target {active.Desktop} · push back past the edge to return");
         }
         else if (peers.Count > 0)
         {
-            _statusLabel.Text = $"● 已连接 {peers.Count} 台";
+            _statusLabel.Text = Loc.T($"● 已连接 {peers.Count} 台", $"● {peers.Count} connected");
             _statusLabel.ForeColor = Success;
-            _detailLabel.Text = "鼠标从本机屏幕边缘继续往外推即可切换";
+            _detailLabel.Text = Loc.T("鼠标从本机屏幕边缘继续往外推即可切换", "Push the mouse past this screen's edge to switch");
         }
         else if (wanted.Count > 0)
         {
-            _statusLabel.Text = "● 自动重连中";
+            _statusLabel.Text = Loc.T("● 自动重连中", "● Reconnecting");
             _statusLabel.ForeColor = Color.FromArgb(180, 83, 9);
             _detailLabel.Text = wanted.Any(w => w.NeedsPairing)
-                ? "有设备需要重新配对：点设备行的「连接」"
-                : "对方上线后自动恢复，不用重新输 IP";
+                ? Loc.T("有设备需要重新配对：点设备行的「连接」", "A device needs pairing again: click Connect on its row")
+                : Loc.T("对方上线后自动恢复，不用重新输 IP", "Reconnects automatically when the other PC is back");
         }
         else if (listening)
         {
-            _statusLabel.Text = "● 等待连接";
+            _statusLabel.Text = Loc.T("● 等待连接", "● Waiting for connection");
             _statusLabel.ForeColor = Success;
-            _detailLabel.Text = $"{CurrentLocalIp()}:{(int)_clientPort.Value} · 配对码 {_pinLabel.Text}";
+            _detailLabel.Text = Loc.T($"{CurrentLocalIp()}:{(int)_clientPort.Value} · 配对码 {_pinLabel.Text}", $"{CurrentLocalIp()}:{(int)_clientPort.Value} · code {_pinLabel.Text}");
         }
         else
         {
-            _statusLabel.Text = "● 未连接";
+            _statusLabel.Text = Loc.T("● 未连接", "● Not connected");
             _statusLabel.ForeColor = Muted;
-            _detailLabel.Text = _hostMode ? "填 IP 连接设备" : "点「开始监听」等待主控端";
+            _detailLabel.Text = _hostMode ? Loc.T("填 IP 连接设备", "Enter an IP to connect") : Loc.T("点「开始监听」等待主控端", "Click \"Start listening\" to wait for the host");
         }
     }
 
@@ -1604,7 +1631,7 @@ public sealed class MainForm : Form
             ConfigStore.Save(_config);
         }
 
-        AppendLog($"已记住「{name}」，下次连接不用再输配对码");
+        AppendLog(Loc.T($"已记住「{name}」，下次连接不用再输配对码", $"Saved \"{name}\". The pairing code is not needed next time."));
     }
 
     public void AppendLog(string message)
@@ -1683,7 +1710,7 @@ public sealed class MainForm : Form
             _syncingLocalIp = false;
         }
 
-        _localIpLabel.Text = "本机 " + NetworkInfo.Primary;
+        _localIpLabel.Text = Loc.T("本机 ", "This PC ") + NetworkInfo.Primary;
         UpdateAddressHint();
     }
 
@@ -1697,10 +1724,10 @@ public sealed class MainForm : Form
         string? bluetooth = _client?.BluetoothAddress;
 
         _addressHint.Text = !bluetoothMode
-            ? "主控端填上面的 IP（或点「扫描」自动发现），首次连接输入配对码，之后自动识别。"
+            ? Loc.T("主控端填上面的 IP（或点「扫描」自动发现），首次连接输入配对码，之后自动识别。", "Enter the IP above on the host (or click Scan). A pairing code is needed only on the first connection.")
             : bluetooth == null
-                ? "蓝牙还没开启：点下面「蓝牙」那一行重试（打开蓝牙开关后再点）。"
-                : $"主控端把连接方式切到「蓝牙」，填上面的 MAC（频道 {_client?.BluetoothChannel ?? Bluetooth.FirstChannel}，或 0 自动），首次连接输入配对码。";
+                ? Loc.T("蓝牙还没开启：点下面「蓝牙」那一行重试（打开蓝牙开关后再点）。", "Bluetooth is not enabled yet: click the \"Bluetooth\" line below to retry after turning Bluetooth on.")
+                : Loc.T($"主控端把连接方式切到「蓝牙」，填上面的 MAC（频道 {_client?.BluetoothChannel ?? Bluetooth.FirstChannel}，或 0 自动），首次连接输入配对码。", $"Host: choose \"Bluetooth\" and enter the MAC above (channel {_client?.BluetoothChannel ?? Bluetooth.FirstChannel}, or 0 = auto). Code needed only once.");
     }
 
     private string CurrentLocalIp()
@@ -1713,7 +1740,7 @@ public sealed class MainForm : Form
             try
             {
                 Clipboard.SetText(text);
-                AppendLog($"已复制{what}：{text}");
+                AppendLog(Loc.T($"已复制{what}：{text}", $"Copied {what}: {text}"));
                 return;
             }
             catch
@@ -1722,7 +1749,7 @@ public sealed class MainForm : Form
             }
         }
 
-        MessageBox.Show(this, "复制失败，剪贴板可能被其他程序占用，稍后再试。", "LinkMouse",
+        MessageBox.Show(this, Loc.T("复制失败，剪贴板可能被其他程序占用，稍后再试。", "Copy failed; the clipboard may be in use by another program. Try again later."), "LinkMouse",
             MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 }

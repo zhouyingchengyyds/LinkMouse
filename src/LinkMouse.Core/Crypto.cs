@@ -71,7 +71,7 @@ public static class Handshake
 
             if (!Frames.TryRead(stream, out var type, out var payload) || type != MessageType.Hello)
             {
-                error = "对方没有响应握手";
+                error = Loc.T("对方没有响应握手", "The peer did not respond to the handshake");
                 return null;
             }
 
@@ -82,19 +82,19 @@ public static class Handshake
             }
             catch
             {
-                error = "握手包解析失败";
+                error = Loc.T("握手包解析失败", "Failed to parse the handshake packet");
                 return null;
             }
 
             if (peer.PublicKey.Length == 0 || peer.Desktop.IsEmpty)
             {
-                error = "对方信息不完整";
+                error = Loc.T("对方信息不完整", "Incomplete peer information");
                 return null;
             }
 
             if (peer.Version.Split('.')[0] != Protocol.Version.Split('.')[0])
             {
-                error = $"版本不兼容：对方 {peer.Version}，本机 {Protocol.Version}";
+                error = Loc.T($"版本不兼容：对方 {peer.Version}，本机 {Protocol.Version}", $"Incompatible version: peer {peer.Version}, local {Protocol.Version}");
                 return null;
             }
 
@@ -111,7 +111,7 @@ public static class Handshake
             }
             catch
             {
-                error = "密钥协商失败";
+                error = Loc.T("密钥协商失败", "Key agreement failed");
                 return null;
             }
 
@@ -120,7 +120,7 @@ public static class Handshake
             stream.Write(Frames.Build(MessageType.PairMode, new[] { (byte)(stored != null ? 1 : 0) }));
             if (!Frames.TryRead(stream, out type, out payload) || type != MessageType.PairMode)
             {
-                error = "配对模式协商失败";
+                error = Loc.T("配对模式协商失败", "Pairing mode negotiation failed");
                 return null;
             }
 
@@ -145,7 +145,7 @@ public static class Handshake
 
                 if (string.IsNullOrWhiteSpace(pin))
                 {
-                    error = "已取消配对";
+                    error = Loc.T("已取消配对", "Pairing cancelled");
                     return null;
                 }
 
@@ -158,15 +158,15 @@ public static class Handshake
 
             if (!Frames.TryRead(stream, out type, out payload) || type != MessageType.AuthProof || payload.Length != 32)
             {
-                error = "对方没有通过配对验证";
+                error = Loc.T("对方没有通过配对验证", "Peer failed pairing verification");
                 return null;
             }
 
             if (!CryptographicOperations.FixedTimeEquals(proof, payload))
             {
                 error = usedPin
-                    ? "配对码不正确，请核对对方屏幕上显示的 6 位数字"
-                    : "两端保存的配对信息不一致，请在两端「清除配对」后重新连接";
+                    ? Loc.T("配对码不正确，请核对对方屏幕上显示的 6 位数字", "Incorrect pairing code. Check the 6-digit number shown on the other PC.")
+                    : Loc.T("两端保存的配对信息不一致，请在两端「清除配对」后重新连接", "Saved pairing data differs between the two PCs. Use \"Clear pairings\" on both sides and connect again.");
                 return null;
             }
 
@@ -192,7 +192,7 @@ public static class Handshake
         }
         catch (Exception ex)
         {
-            error = "握手异常：" + ex.Message;
+            error = Loc.T("握手异常：", "Handshake error: ") + ex.Message;
             return null;
         }
     }
@@ -343,7 +343,7 @@ public sealed class SecureChannel : IDisposable
             int remaining = (int)Math.Min(int.MaxValue, deadline - Environment.TickCount64);
 
             if (remaining <= 0 || !Monitor.Wait(_sendLock, remaining))
-                throw new IOException("发送队列拥塞，链路跟不上");
+                throw new IOException(Loc.T("发送队列拥塞，链路跟不上", "Send queue congested; the link cannot keep up"));
         }
     }
 
@@ -431,7 +431,7 @@ public sealed class SecureChannel : IDisposable
     private void ThrowIfBroken()
     {
         if (_failure != null)
-            throw new IOException("连接已断开", _failure);
+            throw new IOException(Loc.T("连接已断开", "Connection closed"), _failure);
     }
 
     private void ThrowIfDisposed()
@@ -451,7 +451,7 @@ public sealed class SecureChannel : IDisposable
 
         int length = BinaryPrimitives.ReadInt32LittleEndian(header);
         if (length < 17 || length > Frames.MaxPayload + 17)
-            throw new InvalidDataException($"非法加密帧长度 {length}");
+            throw new InvalidDataException(Loc.T($"非法加密帧长度 {length}", $"Invalid encrypted frame length {length}"));
 
         type = (MessageType)header[4];
         int cipherLength = length - 17;
