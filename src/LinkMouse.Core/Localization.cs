@@ -12,6 +12,12 @@ public static class Loc
         Resolve(Environment.GetEnvironmentVariable("LINKMOUSE_LANG"))
         ?? (CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "zh");
 
+    public static void ApplySavedPreference(string? code)
+    {
+        if (Resolve(code) is bool value)
+            IsEnglish = value;
+    }
+
     public static void ApplyArgs(string[] args)
     {
         for (int i = 0; i < args.Length; i++)

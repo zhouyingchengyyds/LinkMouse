@@ -37,6 +37,9 @@ public sealed class AppConfig
     public bool ClipboardSync { get; set; } = true;
     public bool AutoStart { get; set; }
 
+    /// <summary>界面语言：空 = 跟随系统；"zh" / "en" = 手动指定。</summary>
+    public string Language { get; set; } = string.Empty;
+
     /// <summary>被控端：开始监听时同时开蓝牙监听（有蓝牙适配器时）。</summary>
     public bool BluetoothListen { get; set; } = true;
 
@@ -95,6 +98,30 @@ public static class ConfigStore
             Save(config);
 
         return config;
+    }
+
+    public static string LoadLanguagePreference()
+    {
+        try
+        {
+            if (!File.Exists(FilePath))
+                return string.Empty;
+
+            using var document = System.Text.Json.JsonDocument.Parse(File.ReadAllText(FilePath));
+
+            if (document.RootElement.ValueKind == System.Text.Json.JsonValueKind.Object &&
+                document.RootElement.TryGetProperty("Language", out var value) &&
+                value.ValueKind == System.Text.Json.JsonValueKind.String)
+            {
+                return value.GetString() ?? string.Empty;
+            }
+        }
+        catch
+        {
+            // 配置损坏时按默认语言启动
+        }
+
+        return string.Empty;
     }
 
     public static void Save(AppConfig config)

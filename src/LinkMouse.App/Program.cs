@@ -11,6 +11,7 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
+        Loc.ApplySavedPreference(ConfigStore.LoadLanguagePreference());
         Loc.ApplyArgs(args);
 
         if (args.Any(a => a.Equals("--selftest", StringComparison.OrdinalIgnoreCase)))
@@ -47,7 +48,34 @@ internal static class Program
         AppDomain.CurrentDomain.UnhandledException += (_, e) => ShowError(e.ExceptionObject as Exception);
 
         bool startHidden = args.Any(a => a.Equals("--minimized", StringComparison.OrdinalIgnoreCase));
-        Application.Run(new TrayContext(new MainForm(), startHidden));
+        var form = new MainForm();
+        Application.Run(new TrayContext(form, startHidden));
+
+        if (form.RestartRequested)
+        {
+            try
+            {
+                mutex.ReleaseMutex();
+            }
+            catch
+            {
+                // ignore
+            }
+
+            try
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = Environment.ProcessPath ?? Application.ExecutablePath,
+                    UseShellExecute = false,
+                    WorkingDirectory = AppContext.BaseDirectory,
+                });
+            }
+            catch
+            {
+                // ignore
+            }
+        }
     }
 
     private static void ShowError(Exception? ex)

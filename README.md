@@ -50,7 +50,7 @@ It is not in the same category as remote desktop. RDP / VNC / ToDesk stream your
 | **Elevated windows work** | `highestAvailable` manifest: under an admin account it elevates itself, so Store apps, Task Manager and other UIPI-protected windows accept input |
 | **Silent autostart** | A scheduled task at highest privilege starts it to the tray after login — no UAC prompt, and it isn't throttled on battery |
 | **Built-in self-test** | `--selftest` runs 19 environment and protocol checks, from hook installation to an encrypted round trip, concurrent sends and reconnect |
-| **Bilingual UI** | Chinese on Chinese Windows, English everywhere else; override with `--lang zh\|en` or `LINKMOUSE_LANG` |
+| **Bilingual UI** | Chinese on Chinese Windows, English everywhere else; click the **English / 中文** link in the top-right corner, or override with `--lang zh\|en` / `LINKMOUSE_LANG` |
 | **Clean uninstall** | No service, no driver, no registry Run key; one click in the tray removes the config and the scheduled task |
 
 ---
@@ -66,7 +66,7 @@ It is not in the same category as remote desktop. RDP / VNC / ToDesk stream your
 5. On the machine with the keyboard: **Host · Control** → enter the IP (or hit **Scan**) → **Connect** → type the code
 6. Push the cursor past the screen edge
 
-The UI is Chinese on Chinese Windows and English elsewhere; force either with `LinkMouse.exe --lang zh` / `--lang en` (or the `LINKMOUSE_LANG` environment variable).
+The UI is Chinese on Chinese Windows and English elsewhere. Click the **English** / **中文** link in the top-right corner to switch (saved and applied via a quick restart), or force either with `LinkMouse.exe --lang zh` / `--lang en` (or the `LINKMOUSE_LANG` environment variable).
 
 Pairing is one-time. Full step-by-step with screenshots, Bluetooth setup and the troubleshooting table is in the **[user guide](docs/user-guide.md)** ([中文](docs/user-guide.zh-CN.md)).
 

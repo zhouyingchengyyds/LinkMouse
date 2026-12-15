@@ -105,10 +105,13 @@ See "Bluetooth cannot connect" in section 5 for troubleshooting.
 
 ### 7. UI language
 
-The UI language follows the system: Chinese Windows shows Chinese, other systems show English. You can override it:
+The UI language follows the system by default: Chinese Windows shows Chinese, other systems show English.
 
+- **Switch in the app**: click the **English** / **中文** link in the top-right corner; the choice is saved and the app restarts automatically to apply it
 - Command line: `LinkMouse.exe --lang en` or `LinkMouse.exe --lang zh` (also `--lang=en` / `--lang=zh`)
 - Environment variable: `LINKMOUSE_LANG=en` or `LINKMOUSE_LANG=zh`
+
+Precedence: command line > saved in-app preference (`Language` in `%APPDATA%\LinkMouse\config.json`) > environment variable > system language.
 
 ---
 

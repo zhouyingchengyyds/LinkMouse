@@ -105,10 +105,13 @@
 
 ### 7. 界面语言
 
-界面语言跟随系统：中文系统显示中文，其他系统显示英文。也可以手动指定：
+界面语言默认跟随系统：中文系统显示中文，其他系统显示英文。
 
+- **在软件里切换**：点主界面右上角的 **English** / **中文** 链接，程序会保存语言设置并自动重启生效
 - 命令行：`LinkMouse.exe --lang zh` 或 `LinkMouse.exe --lang en`（也支持 `--lang=zh` / `--lang=en`）
 - 环境变量：`LINKMOUSE_LANG=zh` 或 `LINKMOUSE_LANG=en`
+
+优先级：命令行参数 > 软件内保存的语言设置（`%APPDATA%\LinkMouse\config.json` 里的 `Language`）> 环境变量 > 系统语言。
 
 ---
 

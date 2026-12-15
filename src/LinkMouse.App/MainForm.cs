@@ -161,6 +161,19 @@ public sealed class MainForm : Form
         Close();
     }
 
+    public bool RestartRequested { get; private set; }
+
+    private void SwitchLanguage()
+    {
+        if (_preview)
+            return;
+
+        _config.Language = Loc.IsEnglish ? "zh" : "en";
+        ConfigStore.Save(_config);
+        RestartRequested = true;
+        RequestExit();
+    }
+
     public void ClearPairings()
     {
         _config.Paired.Clear();
@@ -303,6 +316,20 @@ public sealed class MainForm : Form
             Font = new Font("Microsoft YaHei UI", 8.5F),
         };
         header.Controls.Add(_detailLabel);
+
+        var languageLink = new LinkLabel
+        {
+            Text = Loc.T("English", "中文"),
+            Location = new Point(430, 21),
+            AutoSize = true,
+            LinkColor = Accent,
+            ActiveLinkColor = AccentDark,
+            VisitedLinkColor = Accent,
+            LinkBehavior = LinkBehavior.AlwaysUnderline,
+            Cursor = Cursors.Hand,
+        };
+        languageLink.LinkClicked += (_, _) => SwitchLanguage();
+        header.Controls.Add(languageLink);
         Controls.Add(header);
 
         _clientModeButton = MakeModeButton(Loc.T("被控端 · 接收", "Controlled · Receive"), 24);
